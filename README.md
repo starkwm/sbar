@@ -1,6 +1,6 @@
 # sbar
 
-Stark Bar for macOS.
+Customisable status bar for macOS.
 
 `sbar` is a configurable status bar with native system information, shell commands, and process plugins. Arrange items across the left, centre, and right of each display, and control the running bar from the command line.
 
