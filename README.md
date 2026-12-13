@@ -1,3 +1,7 @@
+<p align="center">
+    <img src="docs/sbar-banner.png" alt="sbar" width="600">
+</p>
+
 # sbar
 
 Customisable status bar for macOS.
