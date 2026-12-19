@@ -595,10 +595,7 @@ final class ProviderRuntime {
     frontApplication = nil
     sharedValues = [:]
     weather.stop()
-    calendar.stop()
-    reminders.stop()
     reminderItems = []
-    pomodoro.stop()
     weatherStates = [:]
     weatherItems = []
     diskStates = [:]
@@ -865,11 +862,8 @@ final class ProviderRuntime {
     let ids = Set(items.map(\.id))
     for removed in old where !ids.contains(removed.id) { itemValues[removed.id] = nil }
     reminderItems = items
-    guard !items.isEmpty else {
-      reminders.stop()
-      widgetStates[.reminders] = nil
-      return
-    }
+    guard !items.isEmpty else { return }
+
     let selected: Set<String>? =
       items.contains { $0.reminders?.listIds == nil }
       ? nil : Set(items.flatMap { $0.reminders?.listIds ?? [] })
