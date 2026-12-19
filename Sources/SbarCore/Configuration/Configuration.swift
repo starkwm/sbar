@@ -291,6 +291,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       bluetooth,
       audioDevice,
       privacy,
+      inputSource,
       frontApplication
   }
 
@@ -330,6 +331,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var bluetooth: BluetoothConfiguration?
   var audioDevice: AudioDeviceConfiguration?
   var privacy: PrivacyConfiguration?
+  var inputSource: InputSourceConfiguration?
   var weather: WeatherConfiguration?
   var reminders: RemindersConfiguration?
   var calendar: CalendarConfiguration?
@@ -377,6 +379,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     bluetooth: BluetoothConfiguration? = nil,
     audioDevice: AudioDeviceConfiguration? = nil,
     privacy: PrivacyConfiguration? = nil,
+    inputSource: InputSourceConfiguration? = nil,
     weather: WeatherConfiguration? = nil,
     reminders: RemindersConfiguration? = nil,
     calendar: CalendarConfiguration? = nil,
@@ -424,6 +427,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.bluetooth = bluetooth
     self.audioDevice = audioDevice
     self.privacy = privacy
+    self.inputSource = inputSource
     self.weather = weather
     self.reminders = reminders
     self.calendar = calendar
@@ -481,6 +485,10 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     bluetooth = try container.decodeIfPresent(BluetoothConfiguration.self, forKey: .bluetooth)
     audioDevice = try container.decodeIfPresent(AudioDeviceConfiguration.self, forKey: .audioDevice)
     privacy = try container.decodeIfPresent(PrivacyConfiguration.self, forKey: .privacy)
+    inputSource = try container.decodeIfPresent(
+      InputSourceConfiguration.self,
+      forKey: .inputSource
+    )
     weather = try container.decodeIfPresent(WeatherConfiguration.self, forKey: .weather)
     reminders = try container.decodeIfPresent(RemindersConfiguration.self, forKey: .reminders)
     calendar = try container.decodeIfPresent(CalendarConfiguration.self, forKey: .calendar)
@@ -548,6 +556,7 @@ extension Item {
     if type != .bluetooth, bluetooth != nil { return true }
     if type != .audioDevice, audioDevice != nil { return true }
     if type != .privacy, privacy != nil { return true }
+    if type != .inputSource, inputSource != nil { return true }
     if type != .volume, volume != nil { return true }
     if type != .frontApplication, frontApplication != nil { return true }
 
@@ -587,6 +596,7 @@ extension Item {
     try bluetooth?.validate(path: "\(path).bluetooth")
     try audioDevice?.validate(path: "\(path).audioDevice")
     try privacy?.validate(path: "\(path).privacy")
+    try inputSource?.validate(path: "\(path).inputSource")
     try battery?.validate(path: "\(path).battery")
     try volume?.validate(path: "\(path).volume")
   }
@@ -615,6 +625,7 @@ enum ItemType: String, CaseIterable, Codable, Sendable {
     bluetooth,
     audioDevice,
     privacy,
+    inputSource,
     cpu,
     memory, disk, throughput, media, command, group, popup, plugin, aerospace, yabai, spaces
 }

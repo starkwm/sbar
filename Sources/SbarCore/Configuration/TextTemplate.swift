@@ -85,6 +85,7 @@ struct TextTemplate {
       ]
     case .audioDevice: fields = ["name", "status", "available"]
     case .privacy: fields = ["status", "active", "available", "microphone", "camera"]
+    case .inputSource: fields = ["name", "id", "language", "count", "status", "available"]
     case .frontApplication: fields = ["name"]
     case .command, .plugin: fields = ["status", "error"]
     default: fields = []
@@ -105,6 +106,7 @@ struct TextTemplate {
     case .bluetooth: statuses = Set(BluetoothStatus.allCases.map(\.rawValue))
     case .audioDevice: statuses = Set(AudioDeviceStatus.allCases.map(\.rawValue))
     case .privacy: statuses = Set(PrivacyStatus.allCases.map(\.rawValue))
+    case .inputSource: statuses = Set(InputSourceStatus.allCases.map(\.rawValue))
     case .media: statuses = ["playing", "paused", "stopped", "unknown"]
     case .weather: statuses = ["available", "stale", "unavailable"]
     case .mail: statuses = ["available", "closed", "unauthorized", "unavailable"]
