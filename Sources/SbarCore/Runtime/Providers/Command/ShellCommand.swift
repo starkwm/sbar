@@ -1,6 +1,6 @@
 import Foundation
 
-struct ShellCommand: Codable, Equatable, Sendable {
+struct ShellCommand: Codable, Equatable, Sendable, CommandAppearance {
   var script: String
   var timeout: Double?
   var output: CommandOutput?

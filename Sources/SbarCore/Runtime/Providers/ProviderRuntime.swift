@@ -37,7 +37,7 @@ final class ProviderRuntime {
   private(set) var itemSnapshots: [String: String] = [:]
   private(set) var weatherStates: [WeatherLocation: WeatherState] = [:]
   private(set) var diskStates: [String: DiskState] = [:]
-  private(set) var pluginStates: [String: PluginState] = [:]
+  private(set) var pluginStates: [String: CommandState] = [:]
   private(set) var commandStates: [String: CommandState] = [:]
   private(set) var widgetStates: [ItemType: WidgetState] = [:]
   private(set) var widgetSnapshots: [String: WidgetState] = [:]
@@ -322,12 +322,9 @@ final class ProviderRuntime {
     var values: [String: String] = [:]
     var entries: [[String: String]] = []
 
-    if item.type == .plugin {
-      let state = pluginStates[item.id] ?? PluginState()
-      presentation = state.presentation(for: item)
-      values = ["status": String(describing: state.status), "error": state.error ?? ""]
-    } else if item.type == .command {
-      let state = commandStates[item.id] ?? CommandState()
+    if item.type == .plugin || item.type == .command {
+      let current = item.type == .plugin ? pluginStates[item.id] : commandStates[item.id]
+      let state = current ?? CommandState()
       presentation = state.presentation(for: item)
       values = ["status": String(describing: state.status), "error": state.error ?? ""]
     } else {
@@ -791,7 +788,7 @@ final class ProviderRuntime {
     }
   }
 
-  private func publishPlugin(_ state: PluginState, item: Item) {
+  private func publishPlugin(_ state: CommandState, item: Item) {
     pluginStates[item.id] = state
     let current = pluginItems.first { $0.id == item.id } ?? item
     let retaining = state.status != .failure || current.plugin?.onError == .keepLast
@@ -817,7 +814,7 @@ final class ProviderRuntime {
         self?.pluginHadOutput[item.id] = false
         self?.pluginGenerations[item.id] = generation
         self?.pluginInputs[item.id] = input
-        var state = self?.pluginStates[item.id] ?? PluginState()
+        var state = self?.pluginStates[item.id] ?? CommandState()
         state.status = .running
         state.error = nil
         self?.publishPlugin(state, item: item)
@@ -831,7 +828,7 @@ final class ProviderRuntime {
         } catch {
           guard !Task.isCancelled, self?.pluginGenerations[item.id] == generation else { return }
 
-          var failed = self?.pluginStates[item.id] ?? PluginState()
+          var failed = self?.pluginStates[item.id] ?? CommandState()
           failed.status = .failure
           failed.error = error.localizedDescription
           self?.publishPlugin(failed, item: item)
@@ -844,7 +841,7 @@ final class ProviderRuntime {
         self?.pluginInputs[item.id] = nil
         guard configuration.restart ?? true else { return }
 
-        delay = PluginState.restartDelay(
+        delay = Plugin.restartDelay(
           delay,
           uptime: started.duration(to: .now),
           receivedOutput: receivedOutput
@@ -861,7 +858,7 @@ final class ProviderRuntime {
     guard pluginGenerations[item.id] == generation else { return }
 
     pluginHadOutput[item.id] = true
-    publishPlugin(PluginState(status: .success, lastSuccess: value), item: item)
+    publishPlugin(CommandState(status: .success, lastSuccess: value), item: item)
   }
 
   private func configureReminders(_ items: [Item]) {
@@ -945,7 +942,10 @@ final class ProviderRuntime {
           guard !Task.isCancelled else { return }
 
           if result.exitCode == 0 {
-            state.lastSuccess = try CommandState.decode(result.output, configuration: command)
+            state.lastSuccess = try CommandValue.decode(
+              result.output,
+              format: command.format ?? .text
+            )
             state.status = .success
           } else {
             state.status = .failure

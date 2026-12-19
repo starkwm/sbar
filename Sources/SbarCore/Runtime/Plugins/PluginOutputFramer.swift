@@ -15,10 +15,7 @@ struct PluginOutputFramer {
       }
 
       do {
-        latest = try CommandState.decode(
-          text,
-          configuration: ShellCommand(script: "plugin", format: .json)
-        )
+        latest = try PluginOutput.decode(text, format: .json)
       } catch { throw PluginProtocolError.invalidMessage }
 
       pending.removeSubrange(...newline)

@@ -7,13 +7,13 @@ import Testing
 @MainActor
 struct CommandProviderTests {
   @Test(
-    "CommandState.decode: JSON supports symbols, glyphs, tint and visibility and rejects malformed output"
+    "CommandValue.decode: JSON supports symbols, glyphs, tint and visibility and rejects malformed output"
   )
   func json() throws {
     let settings = ShellCommand(script: "test", format: .json)
-    let value = try CommandState.decode(
+    let value = try CommandValue.decode(
       ##"{"text":"3 updates","symbol":"shippingbox.fill","tint":"#FFCC00","hidden":true}"##,
-      configuration: settings
+      format: .json
     )
 
     #expect(value.symbol == "shippingbox.fill")
@@ -33,9 +33,9 @@ struct CommandProviderTests {
     #expect(state.presentation(for: item).symbol == nil)
     #expect(state.presentation(for: item).text == "3 updates")
 
-    let glyph = try CommandState.decode(
+    let glyph = try CommandValue.decode(
       #"{"text":"ok","symbol":{"glyph":"X","font":"Menlo","size":14}}"#,
-      configuration: settings
+      format: .json
     )
 
     #expect(glyph.symbol == .glyph("X", font: "Menlo", size: 14))
@@ -44,7 +44,7 @@ struct CommandProviderTests {
       "", "[]", "{}", #"{"text":2}"#, #"{"text":"x","tint":"red"}"#,
       #"{"text":"x","symbol":{"glyph":"X"}}"#,
     ] {
-      #expect(throws: (any Error).self) { try CommandState.decode(output, configuration: settings) }
+      #expect(throws: (any Error).self) { try CommandValue.decode(output, format: .json) }
     }
   }
 

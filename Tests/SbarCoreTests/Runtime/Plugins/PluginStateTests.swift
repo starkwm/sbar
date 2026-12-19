@@ -3,18 +3,31 @@ import Testing
 
 @testable import SbarCore
 
-@Suite("PluginState")
+@Suite("Plugin output and lifecycle")
 @MainActor
 struct PluginStateTests {
-  @Test("PluginState.restartDelay: only sustained runs with valid output reset backoff")
+  @Test("Plugin.restartDelay: only sustained runs with valid output reset backoff")
   func backoff() {
-    #expect(PluginState.restartDelay(30, uptime: .seconds(30), receivedOutput: true) == 1)
-    #expect(PluginState.restartDelay(30, uptime: .seconds(29), receivedOutput: true) == 30)
-    #expect(PluginState.restartDelay(30, uptime: .seconds(60), receivedOutput: false) == 30)
+    #expect(Plugin.restartDelay(30, uptime: .seconds(30), receivedOutput: true) == 1)
+    #expect(Plugin.restartDelay(30, uptime: .seconds(29), receivedOutput: true) == 30)
+    #expect(Plugin.restartDelay(30, uptime: .seconds(60), receivedOutput: false) == 30)
   }
 
   @Test(
-    "PluginState.presentation: structured appearance and errors preserve text-only compatibility"
+    "CommandState.presentation: plugins and shell commands retain distinct default length limits"
+  )
+  func defaultLimits() {
+    let value = CommandValue(text: String(repeating: "a", count: 4097))
+    let state = CommandState(status: .success, lastSuccess: value)
+    let plugin = Item(id: "plugin", type: .plugin, plugin: .init(executable: "/bin/sh"))
+    let command = Item(id: "command", type: .command, command: .init(script: "echo"))
+
+    #expect(state.presentation(for: plugin).text == String(value.text.prefix(4095)) + "…")
+    #expect(state.presentation(for: command).text == String(value.text.prefix(255)) + "…")
+  }
+
+  @Test(
+    "CommandState.presentation: structured appearance and errors preserve text-only compatibility"
   )
   func appearance() throws {
     var framer = PluginOutputFramer()
@@ -30,17 +43,25 @@ struct PluginStateTests {
       type: .plugin,
       plugin: Plugin(executable: "/bin/sh", maxLength: 8, onError: .keepLast)
     )
-    let state = PluginState(status: .success, lastSuccess: value)
+    let state = CommandState(status: .success, lastSuccess: value)
 
     #expect(state.presentation(for: item).text == "hello w…")
     #expect(state.presentation(for: item).hidden)
     #expect(state.presentation(for: item).symbol == .glyph("X", font: "Menlo"))
+    #expect(state.presentation(for: item).tint == "#00FF00")
+
+    item.plugin?.symbols = CommandSymbols(success: .system("checkmark"))
+    item.plugin?.tints = CommandTints(success: "#112233")
+    #expect(state.presentation(for: item).symbol == "checkmark")
+    #expect(state.presentation(for: item).tint == "#112233")
 
     item.symbol = "star"
 
     #expect(state.presentation(for: item).symbol == "star")
+    item.plugin?.showSymbol = false
+    #expect(state.presentation(for: item).symbol == nil)
 
-    let failed = PluginState(status: .failure, lastSuccess: value, error: "failed")
+    let failed = CommandState(status: .failure, lastSuccess: value, error: "failed")
 
     #expect(failed.presentation(for: item).text == "hello w…")
 
