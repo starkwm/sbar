@@ -1,5 +1,4 @@
 import ArgumentParser
-import Foundation
 import SbarCore
 
 struct ValidateCommand: ParsableCommand {
@@ -8,20 +7,10 @@ struct ValidateCommand: ParsableCommand {
     abstract: "Validate a configuration file without starting the bar."
   )
 
-  @Option(name: .long, help: "Configuration file path.", completion: .file())
-  var config: String?
-
-  var configurationURL: URL {
-    config.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL }
-      ?? ConfigurationPath.defaultURL()
-  }
-
-  mutating func validate() throws {
-    if config?.isEmpty == true { throw ValidationError("Configuration path must not be empty.") }
-  }
+  @OptionGroup var options: ConfigurationOptions
 
   mutating func run() throws {
-    try ConfigurationValidator.validate(url: configurationURL)
+    try ConfigurationValidator.validate(url: options.configurationURL)
 
     print("Configuration is valid.")
   }
