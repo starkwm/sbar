@@ -131,6 +131,8 @@ extension WidgetState {
       ]
     case .privacy(let state):
       return state.textValues(for: item)
+    case .inputSource(let state):
+      return state.textValues
     case .spaces, .aerospace, .yabai, .throughput, .calendar:
       return [:]
     }

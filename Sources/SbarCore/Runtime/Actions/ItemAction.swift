@@ -1,7 +1,9 @@
 import Foundation
 
 struct ItemAction: Codable, Equatable, Sendable {
-  enum Kind: String, Codable, CaseIterable, Sendable { case command, url, application, pomodoro }
+  enum Kind: String, Codable, CaseIterable, Sendable {
+    case command, url, application, pomodoro, inputSource
+  }
 
   var kind: Kind
   var value: String
@@ -11,6 +13,12 @@ struct ItemAction: Codable, Equatable, Sendable {
       throw ConfigurationError.invalidValue(
         path: "\(path).value",
         reason: "Expected start, pause, resume, toggle, reset, or skip."
+      )
+    }
+    if kind == .inputSource, InputSourceOperation(rawValue: value) == nil {
+      throw ConfigurationError.invalidValue(
+        path: "\(path).value",
+        reason: "Expected next or previous."
       )
     }
   }

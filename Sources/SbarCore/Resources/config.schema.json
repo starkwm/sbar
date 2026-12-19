@@ -257,6 +257,7 @@
             "bluetooth",
             "audioDevice",
             "privacy",
+            "inputSource",
             "cpu",
             "memory",
             "disk",
@@ -632,6 +633,9 @@
         "privacy": {
           "$ref": "#/$defs/privacy"
         },
+        "inputSource": {
+          "$ref": "#/$defs/inputSource"
+        },
         "weather": {
           "$ref": "#/$defs/weather"
         },
@@ -872,7 +876,8 @@
             "command",
             "url",
             "application",
-            "pomodoro"
+            "pomodoro",
+            "inputSource"
           ]
         },
         "value": {
@@ -901,6 +906,28 @@
                   "toggle",
                   "reset",
                   "skip"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "inputSource"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "enum": [
+                  "next",
+                  "previous"
                 ]
               }
             }
@@ -3225,6 +3252,48 @@
             "properties": {
               "active": {"$ref": "#/$defs/symbol"},
               "idle": {"$ref": "#/$defs/symbol"},
+              "unavailable": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
+    },
+    "inputSource": {
+      "type": ["object", "null"],
+      "properties": {
+        "symbols": {"$ref": "#/$defs/inputSourceSymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "available": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "unavailable": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenSingle": {
+          "type": ["boolean", "null"],
+          "default": false,
+          "description": "Hide the item while only one input source is enabled."
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputSourceSymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "available": {"$ref": "#/$defs/widgetSymbol"},
+        "unavailable": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "available": {"$ref": "#/$defs/symbol"},
               "unavailable": {"$ref": "#/$defs/symbol"}
             }
           }
