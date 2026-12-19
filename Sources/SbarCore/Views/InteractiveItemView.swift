@@ -85,6 +85,13 @@ struct InteractiveItemView: View {
         Button("Skip phase") { runPomodoro(.skip) }
         Button("Reset cycle") { runPomodoro(.reset) }
       }
+      if item.type == .keepAwake {
+        Button("Keep awake") { actions.run(ItemAction(kind: .keepAwake, value: "start")) }
+        Button("Keep awake for 1 hour") {
+          actions.run(ItemAction(kind: .keepAwake, value: "start:1h"))
+        }
+        Button("Allow sleep") { actions.run(ItemAction(kind: .keepAwake, value: "stop")) }
+      }
       if item.type == .inputSource {
         Button("Next input source") { actions.run(ItemAction(kind: .inputSource, value: "next")) }
         Button("Previous input source") {
@@ -131,7 +138,9 @@ struct InteractiveItemView: View {
   }
 
   /// Items whose provider has built-in click and context-menu controls.
-  private var hasNativeControls: Bool { item.type == .pomodoro || item.type == .inputSource }
+  private var hasNativeControls: Bool {
+    [.pomodoro, .inputSource, .keepAwake].contains(item.type)
+  }
 
   /// The click action for native controls without a configured primary action or popup.
   private var defaultAction: ItemAction? {
@@ -140,6 +149,7 @@ struct InteractiveItemView: View {
     switch item.type {
     case .pomodoro: return ItemAction(kind: .pomodoro, value: "toggle")
     case .inputSource: return ItemAction(kind: .inputSource, value: "next")
+    case .keepAwake: return ItemAction(kind: .keepAwake, value: "toggle")
     default: return nil
     }
   }

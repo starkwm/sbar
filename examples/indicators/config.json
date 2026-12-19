@@ -14,6 +14,20 @@
         ]
       },
       {"id": "privacy-divider", "type": "divider"},
+      {
+        "id": "awake",
+        "type": "keepAwake",
+        "keepAwake": {"duration": "1h", "tints": {"on": "#EBCB8B"}},
+        "popup": "Keep awake",
+        "children": [
+          {"id": "awake-status", "type": "keepAwake", "text": "{{#active}}{{#indefinite}}Until turned off{{/indefinite}}{{^indefinite}}{{remaining}} left{{/indefinite}}{{/active}}{{^active}}Off{{/active}}"},
+          {"id": "awake-15m", "type": "text", "text": "15 minutes", "primaryAction": {"kind": "keepAwake", "value": "start:15m"}},
+          {"id": "awake-1h", "type": "text", "text": "1 hour", "primaryAction": {"kind": "keepAwake", "value": "start:1h"}},
+          {"id": "awake-forever", "type": "text", "text": "Until turned off", "primaryAction": {"kind": "keepAwake", "value": "start"}},
+          {"id": "awake-off", "type": "text", "text": "Turn off", "primaryAction": {"kind": "keepAwake", "value": "stop"}}
+        ]
+      },
+      {"id": "awake-divider", "type": "divider"},
       {"id": "input", "type": "inputSource", "inputSource": {"hideWhenSingle": true}},
       {"id": "input-divider", "type": "divider"},
       {"id": "london", "type": "datetime", "format": "HH:mm", "timeZone": "Europe/London", "text": "LDN {{value}}"},

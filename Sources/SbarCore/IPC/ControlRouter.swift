@@ -29,6 +29,25 @@ final class ControlRouter {
         else { throw MessageError.message("Expected a pomodoro operation.") }
         return ControlResponse(value: try providers.controlPomodoro(operation).jsonValue())
 
+      case "keepAwake":
+        guard request.arguments.count == 1,
+          let operation = KeepAwakeOperation(rawValue: request.arguments[0])
+        else { throw MessageError.message("Expected a keep awake operation.") }
+
+        var duration: Double?
+
+        if let value = request.value {
+          guard operation == .start || operation == .toggle, case .string(let text) = value,
+            let seconds = KeepAwakeDuration.seconds(text)
+          else { throw MessageError.message(KeepAwakeDuration.requirement) }
+
+          duration = seconds
+        }
+
+        let state = try providers.controlKeepAwake(.init(operation: operation, duration: duration))
+
+        return ControlResponse(value: state.jsonValue())
+
       case "agents":
         guard providers.widgetStates[.agentActivity] != nil else {
           throw MessageError.message("No active agentActivity item.")

@@ -258,6 +258,7 @@
             "audioDevice",
             "privacy",
             "inputSource",
+            "keepAwake",
             "cpu",
             "memory",
             "disk",
@@ -636,6 +637,9 @@
         "inputSource": {
           "$ref": "#/$defs/inputSource"
         },
+        "keepAwake": {
+          "$ref": "#/$defs/keepAwake"
+        },
         "weather": {
           "$ref": "#/$defs/weather"
         },
@@ -877,7 +881,8 @@
             "url",
             "application",
             "pomodoro",
-            "inputSource"
+            "inputSource",
+            "keepAwake"
           ]
         },
         "value": {
@@ -929,6 +934,26 @@
                   "next",
                   "previous"
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "keepAwake"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "pattern": "^(start|stop|toggle|start:(?=\\d)(\\d{1,2}h)?(\\d{1,4}m)?)$",
+                "description": "start, stop, toggle, or start: with a duration such as start:1h or start:1h30m, up to 24h."
               }
             }
           }
@@ -3295,6 +3320,54 @@
             "properties": {
               "available": {"$ref": "#/$defs/symbol"},
               "unavailable": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
+    },
+    "keepAwake": {
+      "type": ["object", "null"],
+      "properties": {
+        "duration": {
+          "type": ["string", "null"],
+          "pattern": "^(?=\\d)(\\d{1,2}h)?(\\d{1,4}m)?$",
+          "description": "Session length when toggled on, such as by clicking the item, written as 15m, 1h, or 1h30m, up to 24h. Null keeps the Mac awake until turned off. Shared by every keepAwake item."
+        },
+        "display": {
+          "type": ["boolean", "null"],
+          "default": false,
+          "description": "Keep the display on as well as preventing idle system sleep. Shared by every keepAwake item."
+        },
+        "symbols": {"$ref": "#/$defs/keepAwakeSymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "on": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "off": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenOff": {"type": ["boolean", "null"], "default": false}
+      },
+      "additionalProperties": false
+    },
+    "keepAwakeSymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "on": {"$ref": "#/$defs/widgetSymbol"},
+        "off": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "on": {"$ref": "#/$defs/symbol"},
+              "off": {"$ref": "#/$defs/symbol"}
             }
           }
         }

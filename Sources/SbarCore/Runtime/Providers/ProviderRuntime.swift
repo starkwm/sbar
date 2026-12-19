@@ -67,6 +67,7 @@ final class ProviderRuntime {
   @ObservationIgnored private var reminderItems: [Item] = []
   @ObservationIgnored private let calendar: CalendarProvider
   @ObservationIgnored private let pomodoro: PomodoroProvider
+  @ObservationIgnored private let keepAwake: KeepAwakeProvider
 
   @ObservationIgnored private var agentSettings:
     [(settings: AgentActivityConfiguration, usesElapsed: Bool)] = []
@@ -107,6 +108,7 @@ final class ProviderRuntime {
     calendar: CalendarProvider = CalendarProvider(),
     reminders: RemindersProvider = RemindersProvider(),
     pomodoro: PomodoroProvider = PomodoroProvider(),
+    keepAwake: KeepAwakeProvider = KeepAwakeProvider(),
     weather: WeatherProvider = WeatherProvider(),
     vpn: VPNProvider = VPNProvider(),
     bluetooth: BluetoothProvider = BluetoothProvider(),
@@ -124,6 +126,7 @@ final class ProviderRuntime {
     self.calendar = calendar
     self.reminders = reminders
     self.pomodoro = pomodoro
+    self.keepAwake = keepAwake
     self.weather = weather
     self.vpn = vpn
     self.bluetooth = bluetooth
@@ -164,6 +167,13 @@ final class ProviderRuntime {
     {
       pomodoro.configure(settings) { [weak self] in
         self?.updateWidgetState(.pomodoro($0), for: .pomodoro)
+      }
+    }
+    if items.contains(where: { $0.type == .keepAwake }),
+      let settings = try? KeepAwakeConfiguration.resolve(items)
+    {
+      keepAwake.configure(settings) { [weak self] in
+        self?.updateWidgetState(.keepAwake($0), for: .keepAwake)
       }
     }
     configureReminders(items.filter { $0.type == .reminders })
@@ -560,6 +570,10 @@ final class ProviderRuntime {
   @discardableResult
   func controlPomodoro(_ operation: PomodoroOperation) throws -> PomodoroState {
     try pomodoro.perform(operation)
+  }
+
+  func controlKeepAwake(_ request: KeepAwakeRequest) throws -> KeepAwakeState {
+    try keepAwake.perform(request)
   }
 
   func controlInputSource(_ operation: InputSourceOperation) throws {
@@ -998,6 +1012,7 @@ final class ProviderRuntime {
     if types.contains(.mail) { mail.stop() }
     if types.contains(.calendar) { calendar.stop() }
     if types.contains(.pomodoro) { pomodoro.stop() }
+    if types.contains(.keepAwake) { keepAwake.stop() }
     if types.contains(.reminders) { reminders.stop() }
     if types.contains(.vpn) { vpn.stop() }
     if types.contains(.bluetooth) { bluetooth.stop() }
