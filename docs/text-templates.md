@@ -224,6 +224,7 @@ Every item with text supports `id`, `value`, and `symbol`. `value` is the provid
 | `inputSource` | `name`, `id`, `language`, `count`, `status`, `available` |
 | `keepAwake` | `status`, `active`, `remaining`, `remainingSeconds`, `indefinite`, `display` |
 | `thermal` | `status`, `nominal`, `throttled`, `lowPower` |
+| `countdown` | `days`, `hours`, `minutes`, `seconds`, `totalSeconds`, `status`, `passed`, `target` |
 | `frontApplication` | `name` |
 | `command`, `plugin` | `status`, `error` |
 | `spaces`, `aerospace`, `yabai` | See [workspace fields](#workspace-fields-and-lists) |
