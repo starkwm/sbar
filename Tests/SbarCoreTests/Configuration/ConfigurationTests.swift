@@ -45,7 +45,7 @@ struct ConfigurationTests {
     )
 
     #expect(configuration.bar == BarSettings())
-    #expect(configuration.items.all.isEmpty)
+    #expect(configuration.items == ItemSections())
   }
 
   @Test("init: round trips floating bar settings with omitted margin edges")

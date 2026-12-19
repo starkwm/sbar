@@ -249,10 +249,6 @@ struct TextTemplate {
     parts = try parse()
   }
 
-  func render(_ values: [String: String]) -> String {
-    renderRuns(values).map(\.text).joined()
-  }
-
   func renderRuns(
     _ values: [String: String],
     entries: [[String: String]] = [],
