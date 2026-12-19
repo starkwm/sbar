@@ -1,6 +1,6 @@
 # Indicators bar
 
-Microphone and camera recording indicators, keep awake, the keyboard input source, and world clocks beside the local clock. No external setup or permissions are needed.
+Microphone and camera recording indicators, keep awake, a thermal and Low Power Mode warning, the keyboard input source, and world clocks beside the local clock. No external setup or permissions are needed.
 
 From the repository root, in fish:
 
@@ -24,8 +24,10 @@ Open Photo Booth or FaceTime: the camera symbol turns green, and the microphone 
 
 Click the cup to open the keep awake popup and choose a duration; the cup fills and the item shows the time left. Right-click for Allow sleep. `pmset -g assertions` lists `sbar keep awake` only while it is on, and quitting sbar releases it.
 
+The thermal item hides while the Mac runs normally. Turn on Low Power Mode in System Settings > Energy (or Battery) and a yellow leaf appears; turn it off and the item hides again. Set `hideWhenNominal` to `false` to see the nominal thermometer.
+
 The input source hides while only one source is enabled. Enable a second layout in System Settings > Keyboard > Text Input, then click the item to cycle and right-click for Previous. Switching from the menu bar Input menu updates the item.
 
 Compare each clock with `TZ=Europe/London date +%H:%M` and the matching zones. Change the system time zone in System Settings and confirm only the local clock moves.
 
-See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.
+See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [thermal state](../../docs/providers/thermal.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.

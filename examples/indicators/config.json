@@ -28,6 +28,7 @@
         ]
       },
       {"id": "awake-divider", "type": "divider"},
+      {"id": "thermal", "type": "thermal"},
       {"id": "input", "type": "inputSource", "inputSource": {"hideWhenSingle": true}},
       {"id": "input-divider", "type": "divider"},
       {"id": "london", "type": "datetime", "format": "HH:mm", "timeZone": "Europe/London", "text": "LDN {{value}}"},
