@@ -217,6 +217,7 @@ struct WidgetPresentation: Equatable {
   var segments: [WidgetSegment] = []
   var accessibilityLabel: String
   var segmentSpacing: Double = 4
+  var templateValues: [String: String]?
 }
 
 struct WidgetSegment: Equatable {
