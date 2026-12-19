@@ -106,21 +106,6 @@ extension WidgetState {
         "unreadCount": state.status == .available ? state.unreadCount.map(String.init) ?? "" : "",
         "status": state.status.rawValue, "available": String(state.status == .available),
       ]
-    case .throughput(let state):
-      guard
-        let rate = state.rate(
-          interfaces: item.throughput?.interfaces,
-          smoothingSamples: item.throughput?.smoothingSamples ?? 1
-        )
-      else {
-        return ["available": "false"]
-      }
-
-      return [
-        "available": "true",
-        "download": ThroughputState.format(rate.download, unit: item.throughput?.unit ?? .bytes),
-        "upload": ThroughputState.format(rate.upload, unit: item.throughput?.unit ?? .bytes),
-      ]
     case .network(let connection):
       let selected =
         item.network?.interface.map { $0 == connection ? connection : .offline } ?? connection
@@ -146,7 +131,7 @@ extension WidgetState {
         "name": endpoint.name ?? "", "status": endpoint.status.rawValue,
         "available": String(endpoint.status == .available),
       ]
-    case .spaces, .aerospace, .yabai:
+    case .spaces, .aerospace, .yabai, .throughput:
       return [:]
     }
   }

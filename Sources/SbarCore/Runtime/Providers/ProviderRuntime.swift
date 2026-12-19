@@ -360,6 +360,10 @@ final class ProviderRuntime {
       presentation = (state ?? (item.type == .throughput ? .throughput(ThroughputState()) : nil))?
         .presentation(for: item, displayUUID: displayUUID)
 
+      if [.spaces, .aerospace, .yabai, .throughput].contains(item.type), let presentation {
+        return presentation
+      }
+
       if item.text != nil {
         values = state?.textValues(for: item) ?? [:]
         if case .agentActivity(let activity) = state {
@@ -371,9 +375,6 @@ final class ProviderRuntime {
 
         if item.type == .vpn || item.type == .bluetooth { values["total"] = String(entries.count) }
       }
-    }
-    if [.spaces, .aerospace, .yabai, .throughput].contains(item.type), let presentation {
-      return presentation
     }
 
     guard let source = item.text else { return presentation }
