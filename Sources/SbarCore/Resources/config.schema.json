@@ -259,6 +259,7 @@
             "privacy",
             "inputSource",
             "keepAwake",
+            "thermal",
             "cpu",
             "memory",
             "disk",
@@ -639,6 +640,9 @@
         },
         "keepAwake": {
           "$ref": "#/$defs/keepAwake"
+        },
+        "thermal": {
+          "$ref": "#/$defs/thermal"
         },
         "weather": {
           "$ref": "#/$defs/weather"
@@ -3368,6 +3372,57 @@
             "properties": {
               "on": {"$ref": "#/$defs/symbol"},
               "off": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
+    },
+    "thermal": {
+      "type": ["object", "null"],
+      "properties": {
+        "symbols": {"$ref": "#/$defs/thermalSymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "nominal": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "fair": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "serious": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "critical": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "lowPower": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenNominal": {
+          "type": ["boolean", "null"],
+          "default": true,
+          "description": "Hide the item while the thermal state is nominal and Low Power Mode is off."
+        }
+      },
+      "additionalProperties": false
+    },
+    "thermalSymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "nominal": {"$ref": "#/$defs/widgetSymbol"},
+        "fair": {"$ref": "#/$defs/widgetSymbol"},
+        "serious": {"$ref": "#/$defs/widgetSymbol"},
+        "critical": {"$ref": "#/$defs/widgetSymbol"},
+        "lowPower": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "nominal": {"$ref": "#/$defs/symbol"},
+              "fair": {"$ref": "#/$defs/symbol"},
+              "serious": {"$ref": "#/$defs/symbol"},
+              "critical": {"$ref": "#/$defs/symbol"},
+              "lowPower": {"$ref": "#/$defs/symbol"}
             }
           }
         }

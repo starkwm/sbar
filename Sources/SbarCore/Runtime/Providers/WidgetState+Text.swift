@@ -135,6 +135,8 @@ extension WidgetState {
       return state.textValues
     case .keepAwake(let state):
       return state.textValues
+    case .thermal(let state):
+      return state.textValues
     case .spaces, .aerospace, .yabai, .throughput, .calendar:
       return [:]
     }

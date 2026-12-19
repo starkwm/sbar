@@ -88,6 +88,7 @@ struct TextTemplate {
     case .inputSource: fields = ["name", "id", "language", "count", "status", "available"]
     case .keepAwake:
       fields = ["status", "active", "remaining", "remainingSeconds", "indefinite", "display"]
+    case .thermal: fields = ["status", "nominal", "throttled", "lowPower"]
     case .frontApplication: fields = ["name"]
     case .command, .plugin: fields = ["status", "error"]
     default: fields = []
@@ -110,6 +111,7 @@ struct TextTemplate {
     case .privacy: statuses = Set(PrivacyStatus.allCases.map(\.rawValue))
     case .inputSource: statuses = Set(InputSourceStatus.allCases.map(\.rawValue))
     case .keepAwake: statuses = Set(KeepAwakeStatus.allCases.map(\.rawValue))
+    case .thermal: statuses = Set(ThermalStatus.allCases.map(\.rawValue))
     case .media: statuses = ["playing", "paused", "stopped", "unknown"]
     case .weather: statuses = ["available", "stale", "unavailable"]
     case .mail: statuses = ["available", "closed", "unauthorized", "unavailable"]
@@ -127,6 +129,7 @@ struct TextTemplate {
       "available", "charging", "pluggedIn", "muted", "playing", "connected",
       "active", "focused", "visible", "fullscreen", "first", "last", "stale", "isDay",
       "allDay", "hasNext", "hasDueDate", "microphone", "camera", "indefinite", "display",
+      "nominal", "throttled", "lowPower",
     ]) {
       values[name] = ["true", "false"]
     }
