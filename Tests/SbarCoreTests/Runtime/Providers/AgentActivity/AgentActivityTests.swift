@@ -214,6 +214,33 @@ struct AgentActivityTests {
     store.clear()
     #expect(store.entries.isEmpty)
   }
+
+  @Test("presentation: session indexes start at one after project filtering")
+  func sessionIndexes() throws {
+    let runtime = ProviderRuntime()
+    let item = Item(
+      id: "agents",
+      type: .agentActivity,
+      text: "{{#sessions}}{{index}}:{{session}}{{#separator}}, {{/separator}}{{/sessions}}",
+      agentActivity: .init(projects: ["sbar"])
+    )
+    for session in ["a", "b", "c"] {
+      try runtime.agents.report(
+        AgentActivityReport(
+          source: "custom",
+          session: session,
+          run: "1",
+          sequence: 0,
+          state: .working,
+          project: session == "b" ? "other" : "sbar"
+        )
+      )
+    }
+    runtime.updateWidgetState(.agentActivity(runtime.agents.snapshot()), for: .agentActivity)
+
+    #expect(runtime.presentation(for: item)?.text == "1:a, 2:c")
+  }
+
   @Test("configure: reload preserves sessions and removal or shutdown clears shared state")
   func lifecycle() async throws {
     let runtime = ProviderRuntime()
