@@ -85,7 +85,9 @@ struct ItemSymbolPositionTests {
     )
     try configuration.validate()
 
-    #expect(configuration.items.all.map(\.symbolPosition) == [.right, .left, .left, .right])
+    let popup = try #require(configuration.items.right.first)
+    #expect(popup.symbolPosition == .right)
+    #expect(popup.children?.map(\.symbolPosition) == [.left, .left, .right])
     #expect(
       try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(configuration))
         == configuration

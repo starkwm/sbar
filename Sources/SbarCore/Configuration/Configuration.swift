@@ -254,8 +254,6 @@ struct ItemSections: Codable, Equatable, Sendable {
 
   var active: [Item] { (left + center + right).flatMap(\.active) }
 
-  var all: [Item] { (left + center + right).flatMap(\.flattened) }
-
   init(
     left: [Item] = [],
     center: [Item] = [],
@@ -341,8 +339,6 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var refresh: RefreshPolicy?
 
   var active: [Item] { enabled ? [self] + (children ?? []).flatMap(\.active) : [] }
-
-  var flattened: [Item] { [self] + (children ?? []).flatMap(\.flattened) }
 
   init(
     id: String,
