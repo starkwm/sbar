@@ -151,6 +151,7 @@ See the [vertical example](../examples/vertical/README.md) for app shortcuts, st
 | [`audioDevice`](providers/audio-device.md) | Default audio output or input device name |
 | [`privacy`](providers/privacy.md) | Microphone or camera recording indicator |
 | [`inputSource`](providers/input-source.md) | Selected keyboard input source |
+| [`keepAwake`](providers/keep-awake.md) | Toggle that keeps the Mac from sleeping |
 | [`network`](providers/network.md) | Network connection state |
 | [`weather`](providers/weather.md) | Current conditions from Open-Meteo at configured coordinates |
 | [`mail`](providers/mail.md) | Apple Mail combined inbox unread count |

@@ -2,7 +2,7 @@ import Foundation
 
 struct ItemAction: Codable, Equatable, Sendable {
   enum Kind: String, Codable, CaseIterable, Sendable {
-    case command, url, application, pomodoro, inputSource
+    case command, url, application, pomodoro, inputSource, keepAwake
   }
 
   var kind: Kind
@@ -19,6 +19,12 @@ struct ItemAction: Codable, Equatable, Sendable {
       throw ConfigurationError.invalidValue(
         path: "\(path).value",
         reason: "Expected next or previous."
+      )
+    }
+    if kind == .keepAwake, KeepAwakeRequest(action: value) == nil {
+      throw ConfigurationError.invalidValue(
+        path: "\(path).value",
+        reason: "Expected start, stop, toggle, or start: with a duration such as start:1h."
       )
     }
   }

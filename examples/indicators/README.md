@@ -1,6 +1,6 @@
 # Indicators bar
 
-Microphone and camera recording indicators, the keyboard input source, and world clocks beside the local clock. No external setup or permissions are needed.
+Microphone and camera recording indicators, keep awake, the keyboard input source, and world clocks beside the local clock. No external setup or permissions are needed.
 
 From the repository root, in fish:
 
@@ -13,14 +13,19 @@ make build
 Start launches a bar. Avoid overlapping another bar during manual testing. This example uses its own configuration and control socket. In another terminal:
 
 ```fish
+.build/debug/sbar keep-awake start --duration 1h30m --socket "$PWD/examples/indicators/control.sock"
+pmset -g assertions | grep 'sbar keep awake'
+.build/debug/sbar keep-awake stop --socket "$PWD/examples/indicators/control.sock"
 .build/debug/sbar set tokyo timeZone '"Australia/Sydney"' --socket "$PWD/examples/indicators/control.sock"
 .build/debug/sbar stop --socket "$PWD/examples/indicators/control.sock"
 ```
 
 Open Photo Booth or FaceTime: the camera symbol turns green, and the microphone turns orange while recording. Quit the app and both return to outlines. Set `hideWhenIdle` to `true` on both indicators and confirm the group disappears while nothing records.
 
+Click the cup to open the keep awake popup and choose a duration; the cup fills and the item shows the time left. Right-click for Allow sleep. `pmset -g assertions` lists `sbar keep awake` only while it is on, and quitting sbar releases it.
+
 The input source hides while only one source is enabled. Enable a second layout in System Settings > Keyboard > Text Input, then click the item to cycle and right-click for Previous. Switching from the menu bar Input menu updates the item.
 
 Compare each clock with `TZ=Europe/London date +%H:%M` and the matching zones. Change the system time zone in System Settings and confirm only the local clock moves.
 
-See [recording indicators](../../docs/providers/privacy.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.
+See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.

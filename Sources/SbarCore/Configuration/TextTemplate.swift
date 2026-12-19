@@ -86,6 +86,8 @@ struct TextTemplate {
     case .audioDevice: fields = ["name", "status", "available"]
     case .privacy: fields = ["status", "active", "available", "microphone", "camera"]
     case .inputSource: fields = ["name", "id", "language", "count", "status", "available"]
+    case .keepAwake:
+      fields = ["status", "active", "remaining", "remainingSeconds", "indefinite", "display"]
     case .frontApplication: fields = ["name"]
     case .command, .plugin: fields = ["status", "error"]
     default: fields = []
@@ -107,6 +109,7 @@ struct TextTemplate {
     case .audioDevice: statuses = Set(AudioDeviceStatus.allCases.map(\.rawValue))
     case .privacy: statuses = Set(PrivacyStatus.allCases.map(\.rawValue))
     case .inputSource: statuses = Set(InputSourceStatus.allCases.map(\.rawValue))
+    case .keepAwake: statuses = Set(KeepAwakeStatus.allCases.map(\.rawValue))
     case .media: statuses = ["playing", "paused", "stopped", "unknown"]
     case .weather: statuses = ["available", "stale", "unavailable"]
     case .mail: statuses = ["available", "closed", "unauthorized", "unavailable"]
@@ -123,7 +126,7 @@ struct TextTemplate {
     for name in fields(for: type).intersection([
       "available", "charging", "pluggedIn", "muted", "playing", "connected",
       "active", "focused", "visible", "fullscreen", "first", "last", "stale", "isDay",
-      "allDay", "hasNext", "hasDueDate", "microphone", "camera",
+      "allDay", "hasNext", "hasDueDate", "microphone", "camera", "indefinite", "display",
     ]) {
       values[name] = ["true", "false"]
     }
