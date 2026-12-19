@@ -81,7 +81,7 @@ struct TextTemplate {
     case .bluetooth:
       fields = [
         "status", "names", "count", "connected", "devices", "name", "deviceId", "index", "total",
-        "first", "last", "separator",
+        "first", "last", "separator", "battery", "lowBattery", "lowestBattery", "lowestBatteryName",
       ]
     case .audioDevice: fields = ["name", "status", "available"]
     case .privacy: fields = ["status", "active", "available", "microphone", "camera"]
@@ -136,7 +136,7 @@ struct TextTemplate {
       "available", "charging", "pluggedIn", "muted", "playing", "connected",
       "active", "focused", "visible", "fullscreen", "first", "last", "stale", "isDay",
       "allDay", "hasNext", "hasDueDate", "microphone", "camera", "indefinite", "display",
-      "nominal", "throttled", "lowPower", "passed",
+      "nominal", "throttled", "lowPower", "passed", "lowBattery",
     ]) {
       values[name] = ["true", "false"]
     }

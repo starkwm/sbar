@@ -1,7 +1,7 @@
 import Foundation
 
 extension WidgetState {
-  var textEntries: [[String: String]] {
+  func textEntries(for item: Item) -> [[String: String]] {
     switch self {
     case .vpn(let state):
       guard state.available else { return [] }
@@ -31,6 +31,8 @@ extension WidgetState {
         return [
           "name": name, "deviceId": device.id, "status": "connected", "connected": "true",
           "index": String(index + 1), "value": "\(name) connected",
+          "battery": device.battery.map(String.init) ?? "",
+          "lowBattery": String(device.isLow(threshold: state.threshold(for: item))),
         ]
       }
     default: return []
@@ -121,6 +123,8 @@ extension WidgetState {
         "status": state.status.rawValue,
         "names": state.devices.map(\.name).sorted().joined(separator: ", "),
         "count": String(state.devices.count), "connected": String(state.status == .connected),
+        "lowestBattery": state.lowest.flatMap(\.battery).map(String.init) ?? "",
+        "lowestBatteryName": state.lowest?.name ?? "",
       ]
     case .audioDevice(let state):
       let endpoint = item.audioDevice?.device == .input ? state.input : state.output

@@ -16,6 +16,13 @@
       },
       {"id": "privacy-divider", "type": "divider"},
       {
+        "id": "bluetooth",
+        "type": "bluetooth",
+        "text": "{{#devices}}{{name}}{{#battery}} {{battery}}%{{/battery}}{{#separator}}, {{/separator}}{{/devices}}",
+        "bluetooth": {"hideWhenDisconnected": true, "lowBatteryThreshold": 20, "tints": {"lowBattery": "#BF616A"}}
+      },
+      {"id": "bluetooth-divider", "type": "divider"},
+      {
         "id": "awake",
         "type": "keepAwake",
         "keepAwake": {"duration": "1h", "tints": {"on": "#EBCB8B"}},

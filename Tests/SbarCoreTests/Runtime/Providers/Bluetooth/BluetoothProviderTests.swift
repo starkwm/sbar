@@ -80,6 +80,29 @@ struct BluetoothProviderTests {
     #expect(monitor.changed == nil)
   }
 
+  @Test("start: polls battery levels only while devices are connected")
+  func batteryPolling() async throws {
+    let monitor = TestBluetoothMonitor()
+    monitor.state = BluetoothState(
+      status: .connected,
+      devices: [.init(id: "1", name: "Keyboard", battery: 50)]
+    )
+    let provider = BluetoothProvider(monitor: monitor, batteryInterval: .milliseconds(20))
+    defer { provider.stop() }
+    var states: [BluetoothState] = []
+    provider.start { states.append($0) }
+
+    monitor.state?.devices[0].battery = 45
+    try await waitUntil { states.last?.devices.first?.battery == 45 }
+
+    monitor.state = BluetoothState(status: .on)
+    try await waitUntil { states.last == BluetoothState(status: .on) }
+    let reads = monitor.reads
+    try await Task.sleep(for: .milliseconds(100))
+
+    #expect(monitor.reads == reads)
+  }
+
   @Test(
     "SystemBluetoothMonitor.status: native state mapping distinguishes power, denied access and pending initialization"
   )

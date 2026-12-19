@@ -6,6 +6,7 @@ import IOBluetooth
 final class BluetoothProvider {
   private let monitor: any BluetoothMonitoring
   private let retryInterval: Duration
+  private let batteryInterval: Duration
   private var update: (@MainActor (BluetoothState) -> Void)?
   private var refreshTask: Task<Void, Never>?
   private var generation = UUID()
@@ -13,10 +14,12 @@ final class BluetoothProvider {
 
   init(
     monitor: any BluetoothMonitoring = SystemBluetoothMonitor(),
-    retryInterval: Duration = .seconds(2)
+    retryInterval: Duration = .seconds(2),
+    batteryInterval: Duration = .seconds(300)
   ) {
     self.monitor = monitor
     self.retryInterval = retryInterval
+    self.batteryInterval = batteryInterval
   }
 
   func start(update: @escaping @MainActor (BluetoothState) -> Void) {
@@ -51,7 +54,12 @@ final class BluetoothProvider {
 
     update(state)
 
-    if state.status == .unavailable { scheduleRefresh(after: retryInterval) }
+    if state.status == .unavailable {
+      scheduleRefresh(after: retryInterval)
+    } else if state.status == .connected {
+      // Registry battery levels change without notifications, so poll while devices are connected.
+      scheduleRefresh(after: batteryInterval)
+    }
   }
 
   private func scheduleRefresh(after delay: Duration = .milliseconds(50)) {
@@ -92,6 +100,7 @@ final class SystemBluetoothMonitor: BluetoothMonitoring {
 
   private var central: CBCentralManager?
   private var callback: BluetoothCallback?
+  private var batteries: BluetoothBatteryReader?
   private var connectNotification: IOBluetoothUserNotification?
   private var disconnectNotifications: [String: IOBluetoothUserNotification] = [:]
   private var nameObserver: NSObjectProtocol?
@@ -124,7 +133,16 @@ final class SystemBluetoothMonitor: BluetoothMonitoring {
 
       changed()
     }
+    let batteries = BluetoothBatteryReader { [weak self] in
+      guard let self, self.generation == generation else { return }
+
+      changed()
+    }
+    callback.peripheralChanged = { [weak batteries] peripheral, connected in
+      batteries?.connectionChanged(peripheral, connected: connected)
+    }
     self.callback = callback
+    self.batteries = batteries
     central = CBCentralManager(
       delegate: callback,
       queue: .main,
@@ -193,9 +211,16 @@ final class SystemBluetoothMonitor: BluetoothMonitoring {
       disconnectNotifications.removeValue(forKey: address)?.unregister()
     }
 
+    if let central { batteries?.sync(central) }
+
     return BluetoothState(
       status: devices.isEmpty ? .on : .connected,
       devices: devices.values.sorted { $0.id < $1.id }
+    ).with(
+      batteries: BluetoothBatteries(
+        byAddress: BluetoothBatteryReader.registryLevels(),
+        byName: batteries?.levels ?? [:]
+      )
     )
   }
 
@@ -209,9 +234,11 @@ final class SystemBluetoothMonitor: BluetoothMonitoring {
     central?.delegate = nil
     central = nil
     callback = nil
+    batteries = nil
   }
 
   private func clearDeviceNotifications() {
+    if let central { batteries?.reset(central) }
     connectNotification?.unregister()
     connectNotification = nil
 
@@ -224,6 +251,8 @@ final class SystemBluetoothMonitor: BluetoothMonitoring {
 
 private final class BluetoothCallback: NSObject, CBCentralManagerDelegate {
   private let changed: @MainActor @Sendable (String?, Bool?) -> Void
+  /// Local Core Bluetooth connections used to read battery levels. Delivered on the main queue.
+  nonisolated(unsafe) var peripheralChanged: (@MainActor (CBPeripheral, Bool) -> Void)?
 
   init(changed: @escaping @MainActor @Sendable (String?, Bool?) -> Void) {
     self.changed = changed
@@ -232,6 +261,32 @@ private final class BluetoothCallback: NSObject, CBCentralManagerDelegate {
   func centralManagerDidUpdateState(_ central: CBCentralManager) {
     let changed = changed
     Task { @MainActor in changed(nil, nil) }
+  }
+
+  func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+    nonisolated(unsafe) let peripheral = peripheral
+    let handler = peripheralChanged
+    MainActor.assumeIsolated { handler?(peripheral, true) }
+  }
+
+  func centralManager(
+    _ central: CBCentralManager,
+    didFailToConnect peripheral: CBPeripheral,
+    error: (any Error)?
+  ) {
+    nonisolated(unsafe) let peripheral = peripheral
+    let handler = peripheralChanged
+    MainActor.assumeIsolated { handler?(peripheral, false) }
+  }
+
+  func centralManager(
+    _ central: CBCentralManager,
+    didDisconnectPeripheral peripheral: CBPeripheral,
+    error: (any Error)?
+  ) {
+    nonisolated(unsafe) let peripheral = peripheral
+    let handler = peripheralChanged
+    MainActor.assumeIsolated { handler?(peripheral, false) }
   }
 
   @objc func deviceChanged(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
