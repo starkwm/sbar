@@ -116,6 +116,14 @@ sbar keep-awake <status|start|stop|toggle> [--duration <duration>] [--socket <pa
 
 Inspect or control keep awake. `start` without `--duration` lasts until stopped; `toggle` uses the configured `duration`. Durations are hours and minutes such as `15m`, `1h`, or `1h30m`, up to `24h`, and apply only to `start` and `toggle`. Every command returns `status`, `active`, `display`, `remainingSeconds`, and `expiresAt`, and requires an active keepAwake item. See [keep awake](providers/keep-awake.md).
 
+## Microphone
+
+```fish
+sbar microphone <status|mute|unmute|toggle> [--socket <path>]
+```
+
+Inspect, mute, or unmute the default input device. Every command returns `status`, `muted`, `level` (a percentage, or null), and `name` (null without an input device), and works without a microphone item. Muting a device without a mute control sets its input volume to zero. See [microphone](providers/microphone.md#muting).
+
 ## Reminders list discovery
 
 `sbar reminders lists` requests full Reminders permission if necessary and prints list IDs, titles and account metadata as JSON. It runs without a bar or control socket and does not read task contents. See [Reminders](providers/reminders.md#lists-and-permission) for selection and permission details.

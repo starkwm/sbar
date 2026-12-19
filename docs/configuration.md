@@ -149,6 +149,7 @@ See the [vertical example](../examples/vertical/README.md) for app shortcuts, st
 | [`battery`](providers/battery.md) | Battery charge and power state |
 | [`volume`](providers/volume.md) | Output volume and mute state |
 | [`audioDevice`](providers/audio-device.md) | Default audio output or input device name |
+| [`microphone`](providers/microphone.md) | Default input volume and mute toggle |
 | [`privacy`](providers/privacy.md) | Microphone or camera recording indicator |
 | [`inputSource`](providers/input-source.md) | Selected keyboard input source |
 | [`keepAwake`](providers/keep-awake.md) | Toggle that keeps the Mac from sleeping |
@@ -183,7 +184,7 @@ For macOS Spaces, [`spaces.names`](providers/spaces.md#name-overrides) sets a la
 
 `refresh` accepts `mode: event`, `interval`, or `manual`, with `seconds` (1–86,400) required for intervals and an optional named `event`. Native event mode follows provider changes; interval/manual modes snapshot shared provider values. Triggering the item ID or its event captures a fresh snapshot. Underlying metric sampling remains shared at two-second resolution. Plugins retain their own streaming cadence and receive all runtime triggers.
 
-`frontApplication`, `battery`, `volume`, `audioDevice`, `privacy`, `inputSource`, `thermal`, `network`, `vpn`, and `bluetooth` use native change notifications. `cpu`, `memory`, `disk`, and `throughput` sample once every two seconds, shared across displays. All `datetime` and `countdown` items share one clock. See each [provider's documentation](index.md#providers) for its update behavior.
+`frontApplication`, `battery`, `volume`, `audioDevice`, `microphone`, `privacy`, `inputSource`, `thermal`, `network`, `vpn`, and `bluetooth` use native change notifications. `cpu`, `memory`, `disk`, and `throughput` sample once every two seconds, shared across displays. All `datetime` and `countdown` items share one clock. See each [provider's documentation](index.md#providers) for its update behavior.
 
 The app pauses providers and commands during sleep and restarts them after wake. Panels follow screen and Space changes.
 

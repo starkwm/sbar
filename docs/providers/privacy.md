@@ -2,7 +2,7 @@
 
 [Documentation index](../index.md#providers)
 
-A `privacy` item lights up while any application records from a microphone or uses a camera, like the macOS privacy indicators. Each item shows one sensor; `privacy.sensor` accepts `microphone` (default) or `camera`. Use a group to show both:
+A `privacy` item lights up while any application records from a microphone or uses a camera, like the macOS privacy indicators. Each item shows one sensor; `privacy.sensor` accepts `microphone` (default) or `camera`. To mute the microphone or show its input volume, use a [microphone](microphone.md) item instead. Use a group to show both sensors:
 
 ```json
 {

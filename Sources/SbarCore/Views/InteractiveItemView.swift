@@ -92,6 +92,12 @@ struct InteractiveItemView: View {
         }
         Button("Allow sleep") { actions.run(ItemAction(kind: .keepAwake, value: "stop")) }
       }
+      if item.type == .microphone {
+        Button("Mute microphone") { actions.run(ItemAction(kind: .microphone, value: "mute")) }
+        Button("Unmute microphone") {
+          actions.run(ItemAction(kind: .microphone, value: "unmute"))
+        }
+      }
       if item.type == .inputSource {
         Button("Next input source") { actions.run(ItemAction(kind: .inputSource, value: "next")) }
         Button("Previous input source") {
@@ -139,7 +145,7 @@ struct InteractiveItemView: View {
 
   /// Items whose provider has built-in click and context-menu controls.
   private var hasNativeControls: Bool {
-    [.pomodoro, .inputSource, .keepAwake].contains(item.type)
+    [.pomodoro, .inputSource, .keepAwake, .microphone].contains(item.type)
   }
 
   /// The click action for native controls without a configured primary action or popup.
@@ -150,6 +156,7 @@ struct InteractiveItemView: View {
     case .pomodoro: return ItemAction(kind: .pomodoro, value: "toggle")
     case .inputSource: return ItemAction(kind: .inputSource, value: "next")
     case .keepAwake: return ItemAction(kind: .keepAwake, value: "toggle")
+    case .microphone: return ItemAction(kind: .microphone, value: "toggle")
     default: return nil
     }
   }

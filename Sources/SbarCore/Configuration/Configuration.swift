@@ -296,6 +296,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       keepAwake,
       thermal,
       countdown,
+      microphone,
       frontApplication
   }
 
@@ -339,6 +340,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var keepAwake: KeepAwakeConfiguration?
   var thermal: ThermalConfiguration?
   var countdown: CountdownConfiguration?
+  var microphone: MicrophoneConfiguration?
   var weather: WeatherConfiguration?
   var reminders: RemindersConfiguration?
   var calendar: CalendarConfiguration?
@@ -390,6 +392,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     keepAwake: KeepAwakeConfiguration? = nil,
     thermal: ThermalConfiguration? = nil,
     countdown: CountdownConfiguration? = nil,
+    microphone: MicrophoneConfiguration? = nil,
     weather: WeatherConfiguration? = nil,
     reminders: RemindersConfiguration? = nil,
     calendar: CalendarConfiguration? = nil,
@@ -441,6 +444,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.keepAwake = keepAwake
     self.thermal = thermal
     self.countdown = countdown
+    self.microphone = microphone
     self.weather = weather
     self.reminders = reminders
     self.calendar = calendar
@@ -505,6 +509,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     keepAwake = try container.decodeIfPresent(KeepAwakeConfiguration.self, forKey: .keepAwake)
     thermal = try container.decodeIfPresent(ThermalConfiguration.self, forKey: .thermal)
     countdown = try container.decodeIfPresent(CountdownConfiguration.self, forKey: .countdown)
+    microphone = try container.decodeIfPresent(MicrophoneConfiguration.self, forKey: .microphone)
     weather = try container.decodeIfPresent(WeatherConfiguration.self, forKey: .weather)
     reminders = try container.decodeIfPresent(RemindersConfiguration.self, forKey: .reminders)
     calendar = try container.decodeIfPresent(CalendarConfiguration.self, forKey: .calendar)
@@ -576,6 +581,7 @@ extension Item {
     if type != .keepAwake, keepAwake != nil { return true }
     if type != .thermal, thermal != nil { return true }
     if type != .countdown, countdown != nil { return true }
+    if type != .microphone, microphone != nil { return true }
     if type != .volume, volume != nil { return true }
     if type != .frontApplication, frontApplication != nil { return true }
 
@@ -627,6 +633,7 @@ extension Item {
     }
 
     try countdown?.validate(path: "\(path).countdown")
+    try microphone?.validate(path: "\(path).microphone")
     try battery?.validate(path: "\(path).battery")
     try volume?.validate(path: "\(path).volume")
   }
@@ -659,6 +666,7 @@ enum ItemType: String, CaseIterable, Codable, Sendable {
     keepAwake,
     thermal,
     countdown,
+    microphone,
     cpu,
     memory, disk, throughput, media, command, group, popup, plugin, aerospace, yabai, spaces
 }

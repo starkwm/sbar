@@ -1,6 +1,6 @@
 # Indicators bar
 
-Microphone and camera recording indicators, keep awake, a thermal and Low Power Mode warning, the keyboard input source, a countdown to the new year, and world clocks beside the local clock. No external setup or permissions are needed.
+Microphone and camera recording indicators, a microphone mute toggle, keep awake, a thermal and Low Power Mode warning, the keyboard input source, a countdown to the new year, and world clocks beside the local clock. No external setup or permissions are needed.
 
 From the repository root, in fish:
 
@@ -13,6 +13,7 @@ make build
 Start launches a bar. Avoid overlapping another bar during manual testing. This example uses its own configuration and control socket. In another terminal:
 
 ```fish
+.build/debug/sbar microphone toggle --socket "$PWD/examples/indicators/control.sock"
 .build/debug/sbar keep-awake start --duration 1h30m --socket "$PWD/examples/indicators/control.sock"
 pmset -g assertions | grep 'sbar keep awake'
 .build/debug/sbar keep-awake stop --socket "$PWD/examples/indicators/control.sock"
@@ -21,6 +22,8 @@ pmset -g assertions | grep 'sbar keep awake'
 ```
 
 Open Photo Booth or FaceTime: the camera symbol turns green, and the microphone turns orange while recording. Quit the app and both return to outlines. Set `hideWhenIdle` to `true` on both indicators and confirm the group disappears while nothing records.
+
+The microphone toggle hides when no input device is connected. With one, click it or run `sbar microphone toggle`: the symbol turns into a red slashed microphone, and System Settings > Sound > Input shows the device muted or at zero volume. Toggle again to restore the previous level.
 
 Click the cup to open the keep awake popup and choose a duration; the cup fills and the item shows the time left. Right-click for Allow sleep. `pmset -g assertions` lists `sbar keep awake` only while it is on, and quitting sbar releases it.
 
@@ -32,4 +35,4 @@ The countdown shows the days and hours to 1 January 2027 in the system time zone
 
 Compare each clock with `TZ=Europe/London date +%H:%M` and the matching zones. Change the system time zone in System Settings and confirm only the local clock moves.
 
-See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [thermal state](../../docs/providers/thermal.md), [countdown](../../docs/providers/countdown.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.
+See [recording indicators](../../docs/providers/privacy.md), [microphone](../../docs/providers/microphone.md), [keep awake](../../docs/providers/keep-awake.md), [thermal state](../../docs/providers/thermal.md), [countdown](../../docs/providers/countdown.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.

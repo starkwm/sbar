@@ -220,6 +220,7 @@ Every item with text supports `id`, `value`, and `symbol`. `value` is the provid
 | `vpn` | `status`, `names`, `connected`, `available`, plus [service fields](#vpn-services-and-bluetooth-devices) |
 | `bluetooth` | `status`, `names`, `count`, `connected`, plus [device fields](#vpn-services-and-bluetooth-devices) |
 | `audioDevice` | `name`, `status`, `available` |
+| `microphone` | `name`, `level`, `muted`, `status`, `available` |
 | `privacy` | `status`, `active`, `available`, `microphone`, `camera` |
 | `inputSource` | `name`, `id`, `language`, `count`, `status`, `available` |
 | `keepAwake` | `status`, `active`, `remaining`, `remainingSeconds`, `indefinite`, `display` |
