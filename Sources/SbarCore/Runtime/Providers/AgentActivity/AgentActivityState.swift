@@ -17,6 +17,10 @@ struct AgentActivityState: Equatable, Sendable {
     return parts.isEmpty ? "No agent activity" : parts.joined(separator: " · ")
   }
 
+  func elapsed(_ entry: AgentActivityEntry) -> Int {
+    Int(now.timeIntervalSince(entry.startedAt))
+  }
+
   var textEntries: [[String: String]] {
     entries.enumerated().map { index, entry in
       [
@@ -25,7 +29,7 @@ struct AgentActivityState: Equatable, Sendable {
         "agent": entry.report.agent ?? entry.report.source, "host": entry.report.host ?? "",
         "title": entry.report.title ?? "", "project": entry.report.project ?? "",
         "status": entry.state.rawValue,
-        "elapsed": String(Int(now.timeIntervalSince(entry.startedAt))),
+        "elapsed": String(elapsed(entry)),
         "lastReported": entry.reportedAt.ISO8601Format(),
       ]
     }
