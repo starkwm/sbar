@@ -1,25 +1,15 @@
 import Foundation
 
+protocol CommandAppearance {
+  var maxLength: Int? { get }
+  var onError: CommandErrorBehavior? { get }
+  var symbols: CommandSymbols? { get }
+  var tints: CommandTints? { get }
+  var showSymbol: Bool? { get }
+}
+
 struct CommandState: Equatable, Sendable {
   enum Status: Sendable { case running, success, failure }
-
-  static func decode(_ output: String, configuration: ShellCommand) throws -> CommandValue {
-    guard configuration.format == .json else { return CommandValue(text: output) }
-
-    let value = try JSONDecoder().decode(CommandValue.self, from: Data(output.utf8))
-    try ItemStyle.validateColor(value.tint, path: "command result.tint")
-
-    if case .system(let name) = value.symbol,
-      name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    {
-      throw ConfigurationError.invalidValue(
-        path: "command result.symbol",
-        reason: "Must not be blank."
-      )
-    }
-
-    return value
-  }
 
   static func displayText(_ text: String, limit: Int) -> String {
     let singleLine = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -33,7 +23,7 @@ struct CommandState: Equatable, Sendable {
   var error: String?
 
   func presentation(for item: Item) -> WidgetPresentation {
-    let settings = item.command
+    let settings: (any CommandAppearance)? = item.type == .plugin ? item.plugin : item.command
     let retaining = status != .failure || settings?.onError == .keepLast
     let value = retaining ? lastSuccess : nil
     let text = value?.text ?? (status == .running ? "…" : error ?? "Command failed")
@@ -52,7 +42,8 @@ struct CommandState: Equatable, Sendable {
       tint = settings?.tints?.failure
     }
 
-    let displayed = Self.displayText(text, limit: settings?.maxLength ?? 256)
+    let limit = settings?.maxLength ?? (item.type == .plugin ? 4096 : 256)
+    let displayed = Self.displayText(text, limit: limit)
 
     return WidgetPresentation(
       text: displayed,
@@ -66,6 +57,24 @@ struct CommandState: Equatable, Sendable {
 }
 
 struct CommandValue: Codable, Equatable, Sendable {
+  static func decode(_ output: String, format: CommandFormat) throws -> CommandValue {
+    guard format == .json else { return CommandValue(text: output) }
+
+    let value = try JSONDecoder().decode(CommandValue.self, from: Data(output.utf8))
+    try ItemStyle.validateColor(value.tint, path: "command result.tint")
+
+    if case .system(let name) = value.symbol,
+      name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    {
+      throw ConfigurationError.invalidValue(
+        path: "command result.symbol",
+        reason: "Must not be blank."
+      )
+    }
+
+    return value
+  }
+
   var text: String
   var symbol: ItemSymbol?
   var tint: String?

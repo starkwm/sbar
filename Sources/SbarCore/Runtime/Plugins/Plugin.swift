@@ -1,6 +1,10 @@
 import Foundation
 
-struct Plugin: Codable, Equatable, Sendable {
+struct Plugin: Codable, Equatable, Sendable, CommandAppearance {
+  static func restartDelay(_ delay: Double, uptime: Duration, receivedOutput: Bool) -> Double {
+    receivedOutput && uptime >= .seconds(30) ? 1 : delay
+  }
+
   var executable: String
   var arguments: [String]?
   var restart: Bool?
