@@ -104,6 +104,34 @@ struct ControlTests {
   }
 
   @MainActor
+  @Test("ControlRouter.handle: sets datetime time zones and rejects unknown identifiers")
+  func timeZoneEdits() {
+    let store = ConfigurationStore(
+      configurationURL: URL(fileURLWithPath: "/tmp/not-created-\(UUID().uuidString).json")
+    )
+    let router = ControlRouter(
+      store: store,
+      providers: ProviderRuntime(),
+      events: EventBus(),
+      actions: ActionRunner()
+    )
+
+    #expect(
+      router.handle(
+        ControlRequest(command: "set", arguments: ["clock", "timeZone"], value: .string("UTC"))
+      ).ok
+    )
+    #expect(store.configuration.items.right.last?.timeZone == "UTC")
+
+    #expect(
+      !router.handle(
+        ControlRequest(command: "set", arguments: ["clock", "timeZone"], value: .string("Nowhere"))
+      ).ok
+    )
+    #expect(store.configuration.items.right.last?.timeZone == "UTC")
+  }
+
+  @MainActor
   @Test("ControlRouter.handle: validates transient edits and retains trigger payloads")
   func runtimeEdits() {
     let store = ConfigurationStore(

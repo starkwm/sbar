@@ -1,0 +1,14 @@
+{
+  "$schema": "../../Sources/SbarCore/Resources/config.schema.json",
+  "schemaVersion": 1,
+  "bar": {"position": "top", "height": 32, "displays": "main"},
+  "items": {
+    "right": [
+      {"id": "london", "type": "datetime", "format": "HH:mm", "timeZone": "Europe/London", "text": "LDN {{value}}"},
+      {"id": "new-york", "type": "datetime", "format": "HH:mm", "timeZone": "America/New_York", "text": "NYC {{value}}"},
+      {"id": "tokyo", "type": "datetime", "format": "HH:mm", "timeZone": "Asia/Tokyo", "text": "TYO {{value}}"},
+      {"id": "divider", "type": "divider"},
+      {"id": "clock", "type": "datetime", "format": "EEE d MMM HH:mm"}
+    ]
+  }
+}

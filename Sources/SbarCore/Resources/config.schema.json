@@ -571,6 +571,14 @@
           ],
           "description": "Localized datetime time style. Defaults to short; ignored when format is nonempty."
         },
+        "timeZone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Time zone identifier for datetime items, such as Europe/London or UTC. Null uses the system time zone."
+        },
         "volume": {
           "$ref": "#/$defs/volume"
         },
@@ -697,6 +705,25 @@
           "else": {
             "properties": {
               "pomodoro": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "datetime"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "else": {
+            "properties": {
+              "timeZone": {
                 "type": "null"
               }
             }
