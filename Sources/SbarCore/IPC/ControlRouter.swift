@@ -29,6 +29,19 @@ final class ControlRouter {
         else { throw MessageError.message("Expected a pomodoro operation.") }
         return ControlResponse(value: try providers.controlPomodoro(operation).jsonValue())
 
+      case "microphone":
+        guard request.arguments.count == 1 else {
+          throw MessageError.message("Expected a microphone operation.")
+        }
+
+        let argument = request.arguments[0]
+        let operation = MicrophoneOperation(rawValue: argument)
+        guard operation != nil || argument == "status" else {
+          throw MessageError.message("Expected status, mute, unmute, or toggle.")
+        }
+
+        return ControlResponse(value: try providers.controlMicrophone(operation).jsonValue())
+
       case "keepAwake":
         guard request.arguments.count == 1,
           let operation = KeepAwakeOperation(rawValue: request.arguments[0])
