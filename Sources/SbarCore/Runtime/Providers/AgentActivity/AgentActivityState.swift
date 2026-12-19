@@ -18,8 +18,9 @@ struct AgentActivityState: Equatable, Sendable {
   }
 
   var textEntries: [[String: String]] {
-    entries.map { entry in
+    entries.enumerated().map { index, entry in
       [
+        "index": String(index + 1),
         "source": entry.report.source, "session": entry.report.session, "run": entry.report.run,
         "agent": entry.report.agent ?? entry.report.source, "host": entry.report.host ?? "",
         "title": entry.report.title ?? "", "project": entry.report.project ?? "",
