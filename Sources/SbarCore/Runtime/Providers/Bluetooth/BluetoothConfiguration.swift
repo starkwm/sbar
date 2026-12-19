@@ -5,12 +5,21 @@ struct BluetoothConfiguration: Codable, Equatable, Sendable {
   var tints: [String: String]?
   var showSymbol: Bool?
   var hideWhenDisconnected: Bool?
+  /// Battery percentage at or below which a connected device counts as low. Defaults to 20.
+  var lowBatteryThreshold: Int?
 
   func validate(path: String) throws {
     try symbols?.validate(path: "\(path).symbols")
 
+    if let lowBatteryThreshold, !(1...100).contains(lowBatteryThreshold) {
+      throw ConfigurationError.invalidValue(
+        path: "\(path).lowBatteryThreshold",
+        reason: "Expected a percentage from 1 to 100."
+      )
+    }
+
     for (key, value) in tints ?? [:] {
-      guard BluetoothStatus(rawValue: key) != nil else {
+      guard BluetoothStatus(rawValue: key) != nil || key == "lowBattery" else {
         throw ConfigurationError.invalidValue(
           path: "\(path).tints.\(key)",
           reason: "Unknown Bluetooth status."
