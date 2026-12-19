@@ -1,9 +1,11 @@
 import Foundation
 
-public enum MessageError: Error, LocalizedError {
+enum MessageError: Error, LocalizedError {
   case message(String)
 
-  public var errorDescription: String? {
-    if case .message(let message) = self { message } else { "Socket error" }
+  var errorDescription: String? {
+    switch self {
+    case .message(let message): message
+    }
   }
 }
