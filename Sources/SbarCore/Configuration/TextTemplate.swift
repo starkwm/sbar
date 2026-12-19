@@ -84,6 +84,7 @@ struct TextTemplate {
         "first", "last", "separator",
       ]
     case .audioDevice: fields = ["name", "status", "available"]
+    case .privacy: fields = ["status", "active", "available", "microphone", "camera"]
     case .frontApplication: fields = ["name"]
     case .command, .plugin: fields = ["status", "error"]
     default: fields = []
@@ -103,6 +104,7 @@ struct TextTemplate {
     case .vpn: statuses = Set(VPNStatus.allCases.map(\.rawValue))
     case .bluetooth: statuses = Set(BluetoothStatus.allCases.map(\.rawValue))
     case .audioDevice: statuses = Set(AudioDeviceStatus.allCases.map(\.rawValue))
+    case .privacy: statuses = Set(PrivacyStatus.allCases.map(\.rawValue))
     case .media: statuses = ["playing", "paused", "stopped", "unknown"]
     case .weather: statuses = ["available", "stale", "unavailable"]
     case .mail: statuses = ["available", "closed", "unauthorized", "unavailable"]
@@ -119,7 +121,7 @@ struct TextTemplate {
     for name in fields(for: type).intersection([
       "available", "charging", "pluggedIn", "muted", "playing", "connected",
       "active", "focused", "visible", "fullscreen", "first", "last", "stale", "isDay",
-      "allDay", "hasNext", "hasDueDate",
+      "allDay", "hasNext", "hasDueDate", "microphone", "camera",
     ]) {
       values[name] = ["true", "false"]
     }

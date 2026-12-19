@@ -129,6 +129,8 @@ extension WidgetState {
         "name": endpoint.name ?? "", "status": endpoint.status.rawValue,
         "available": String(endpoint.status == .available),
       ]
+    case .privacy(let state):
+      return state.textValues(for: item)
     case .spaces, .aerospace, .yabai, .throughput, .calendar:
       return [:]
     }
