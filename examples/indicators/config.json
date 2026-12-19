@@ -4,6 +4,16 @@
   "bar": {"position": "top", "height": 32, "displays": "main"},
   "items": {
     "right": [
+      {
+        "id": "recording",
+        "type": "group",
+        "itemSpacing": 2,
+        "children": [
+          {"id": "microphone", "type": "privacy", "privacy": {"sensor": "microphone"}},
+          {"id": "camera", "type": "privacy", "privacy": {"sensor": "camera"}}
+        ]
+      },
+      {"id": "privacy-divider", "type": "divider"},
       {"id": "london", "type": "datetime", "format": "HH:mm", "timeZone": "Europe/London", "text": "LDN {{value}}"},
       {"id": "new-york", "type": "datetime", "format": "HH:mm", "timeZone": "America/New_York", "text": "NYC {{value}}"},
       {"id": "tokyo", "type": "datetime", "format": "HH:mm", "timeZone": "Asia/Tokyo", "text": "TYO {{value}}"},

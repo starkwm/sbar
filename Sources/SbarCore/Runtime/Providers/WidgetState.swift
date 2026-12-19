@@ -9,6 +9,7 @@ enum WidgetState: Equatable, Sendable {
   case cpu(CPUState)
   case bluetooth(BluetoothState)
   case audioDevice(AudioDeviceState)
+  case privacy(PrivacyState)
   case weather(WeatherState)
   case reminders(RemindersState)
   case calendar(CalendarState)
@@ -41,6 +42,8 @@ enum WidgetState: Equatable, Sendable {
     case .bluetooth(let state):
       state.text
     case .audioDevice(let state):
+      state.text
+    case .privacy(let state):
       state.text
     case .weather(let state):
       state.text
@@ -87,6 +90,8 @@ enum WidgetState: Equatable, Sendable {
     case .bluetooth(let state):
       return state.presentation(for: item)
     case .audioDevice(let state):
+      return state.presentation(for: item)
+    case .privacy(let state):
       return state.presentation(for: item)
     case .weather(let state):
       return state.presentation(for: item)
