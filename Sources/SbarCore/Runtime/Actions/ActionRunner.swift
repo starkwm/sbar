@@ -29,6 +29,7 @@ final class ActionRunner {
   @ObservationIgnored var pomodoroAction: ((PomodoroOperation) throws -> Void)?
   @ObservationIgnored var inputSourceAction: ((InputSourceOperation) throws -> Void)?
   @ObservationIgnored var keepAwakeAction: ((KeepAwakeRequest) throws -> Void)?
+  @ObservationIgnored var microphoneAction: ((MicrophoneOperation) throws -> Void)?
 
   @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
 
@@ -50,6 +51,15 @@ final class ActionRunner {
         guard let operation = InputSourceOperation(rawValue: action.value), let inputSourceAction
         else { throw MessageError.message("Input source actions are unavailable.") }
         try inputSourceAction(operation)
+        errorMessage = nil
+      } catch { errorMessage = error.localizedDescription }
+
+    case .microphone:
+      do {
+        try action.validate(path: "action")
+        guard let operation = MicrophoneOperation(rawValue: action.value), let microphoneAction
+        else { throw MessageError.message("Microphone actions are unavailable.") }
+        try microphoneAction(operation)
         errorMessage = nil
       } catch { errorMessage = error.localizedDescription }
 

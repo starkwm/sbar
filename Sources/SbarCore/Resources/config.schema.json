@@ -261,6 +261,7 @@
             "keepAwake",
             "thermal",
             "countdown",
+            "microphone",
             "cpu",
             "memory",
             "disk",
@@ -648,6 +649,9 @@
         "countdown": {
           "$ref": "#/$defs/countdown"
         },
+        "microphone": {
+          "$ref": "#/$defs/microphone"
+        },
         "weather": {
           "$ref": "#/$defs/weather"
         },
@@ -912,7 +916,8 @@
             "application",
             "pomodoro",
             "inputSource",
-            "keepAwake"
+            "keepAwake",
+            "microphone"
           ]
         },
         "value": {
@@ -963,6 +968,29 @@
                 "enum": [
                   "next",
                   "previous"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "microphone"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "enum": [
+                  "mute",
+                  "unmute",
+                  "toggle"
                 ]
               }
             }
@@ -3502,6 +3530,54 @@
             "properties": {
               "upcoming": {"$ref": "#/$defs/symbol"},
               "passed": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
+    },
+    "microphone": {
+      "type": ["object", "null"],
+      "properties": {
+        "symbols": {"$ref": "#/$defs/microphoneSymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "available": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "muted": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "fixed": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "unavailable": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenUnavailable": {
+          "type": ["boolean", "null"],
+          "default": false,
+          "description": "Hide the item while there is no input device."
+        }
+      },
+      "additionalProperties": false
+    },
+    "microphoneSymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "available": {"$ref": "#/$defs/widgetSymbol"},
+        "muted": {"$ref": "#/$defs/widgetSymbol"},
+        "fixed": {"$ref": "#/$defs/widgetSymbol"},
+        "unavailable": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "available": {"$ref": "#/$defs/symbol"},
+              "muted": {"$ref": "#/$defs/symbol"},
+              "fixed": {"$ref": "#/$defs/symbol"},
+              "unavailable": {"$ref": "#/$defs/symbol"}
             }
           }
         }

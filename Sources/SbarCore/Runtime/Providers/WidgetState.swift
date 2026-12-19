@@ -13,6 +13,7 @@ enum WidgetState: Equatable, Sendable {
   case inputSource(InputSourceState)
   case keepAwake(KeepAwakeState)
   case thermal(ThermalState)
+  case microphone(MicrophoneState)
   case weather(WeatherState)
   case reminders(RemindersState)
   case calendar(CalendarState)
@@ -53,6 +54,8 @@ enum WidgetState: Equatable, Sendable {
     case .keepAwake(let state):
       state.text
     case .thermal(let state):
+      state.text
+    case .microphone(let state):
       state.text
     case .weather(let state):
       state.text
@@ -107,6 +110,8 @@ enum WidgetState: Equatable, Sendable {
     case .keepAwake(let state):
       return state.presentation(for: item)
     case .thermal(let state):
+      return state.presentation(for: item)
+    case .microphone(let state):
       return state.presentation(for: item)
     case .weather(let state):
       return state.presentation(for: item)

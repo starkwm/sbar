@@ -95,6 +95,9 @@ final class BarCoordinator: NSObject {
       guard let providers else { throw MessageError.message("No active keepAwake item.") }
       _ = try providers.controlKeepAwake(request)
     }
+    actions.microphoneAction = { [weak providers] operation in
+      try providers?.controlMicrophone(operation)
+    }
     actions.inputSourceAction = { [weak providers] operation in
       try providers?.controlInputSource(operation)
     }

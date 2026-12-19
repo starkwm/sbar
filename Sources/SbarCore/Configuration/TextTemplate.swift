@@ -89,6 +89,7 @@ struct TextTemplate {
     case .keepAwake:
       fields = ["status", "active", "remaining", "remainingSeconds", "indefinite", "display"]
     case .thermal: fields = ["status", "nominal", "throttled", "lowPower"]
+    case .microphone: fields = ["name", "level", "muted", "status", "available"]
     case .countdown:
       fields = [
         "days", "hours", "minutes", "seconds", "totalSeconds", "status", "passed", "target",
@@ -117,6 +118,7 @@ struct TextTemplate {
     case .keepAwake: statuses = Set(KeepAwakeStatus.allCases.map(\.rawValue))
     case .thermal: statuses = Set(ThermalStatus.allCases.map(\.rawValue))
     case .countdown: statuses = Set(CountdownStatus.allCases.map(\.rawValue))
+    case .microphone: statuses = Set(MicrophoneStatus.allCases.map(\.rawValue))
     case .media: statuses = ["playing", "paused", "stopped", "unknown"]
     case .weather: statuses = ["available", "stale", "unavailable"]
     case .mail: statuses = ["available", "closed", "unauthorized", "unavailable"]

@@ -79,6 +79,7 @@ final class ProviderRuntime {
   @ObservationIgnored private let privacy: PrivacyProvider
   @ObservationIgnored private let inputSource: InputSourceProvider
   @ObservationIgnored private let thermal: ThermalProvider
+  @ObservationIgnored private let microphone: MicrophoneProvider
   @ObservationIgnored private let media = MediaProvider()
   @ObservationIgnored private let aerospace: AerospaceProvider
   @ObservationIgnored private var aerospaceCaptures = Set<String>()
@@ -117,6 +118,7 @@ final class ProviderRuntime {
     privacy: PrivacyProvider = PrivacyProvider(),
     inputSource: InputSourceProvider = InputSourceProvider(),
     thermal: ThermalProvider = ThermalProvider(),
+    microphone: MicrophoneProvider = MicrophoneProvider(),
     pluginRestartSleep: @escaping @MainActor (Duration) async throws -> Void = {
       try await Task.sleep(for: $0)
     }
@@ -136,6 +138,7 @@ final class ProviderRuntime {
     self.privacy = privacy
     self.inputSource = inputSource
     self.thermal = thermal
+    self.microphone = microphone
     self.pluginRestartSleep = pluginRestartSleep
   }
 
@@ -256,6 +259,12 @@ final class ProviderRuntime {
 
     if added.contains(.thermal) {
       thermal.start { [weak self] in self?.updateWidgetState(.thermal($0), for: .thermal) }
+    }
+
+    if added.contains(.microphone) {
+      microphone.start { [weak self] in
+        self?.updateWidgetState(.microphone($0), for: .microphone)
+      }
     }
 
     if added.contains(.vpn) {
@@ -585,6 +594,14 @@ final class ProviderRuntime {
 
   func controlKeepAwake(_ request: KeepAwakeRequest) throws -> KeepAwakeState {
     try keepAwake.perform(request)
+  }
+
+  /// Reads or changes the default input; `nil` only reads. Works without a microphone item.
+  @discardableResult
+  func controlMicrophone(_ operation: MicrophoneOperation?) throws -> MicrophoneState {
+    guard let operation else { return microphone.current() }
+
+    return try microphone.perform(operation)
   }
 
   func controlInputSource(_ operation: InputSourceOperation) throws {
@@ -1031,6 +1048,7 @@ final class ProviderRuntime {
     if types.contains(.privacy) { privacy.stop() }
     if types.contains(.inputSource) { inputSource.stop() }
     if types.contains(.thermal) { thermal.stop() }
+    if types.contains(.microphone) { microphone.stop() }
     if types.contains(.media) { media.stop() }
     if types.contains(.yabai) {
       yabai.stop()

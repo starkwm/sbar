@@ -10,7 +10,8 @@
         "itemSpacing": 2,
         "children": [
           {"id": "microphone", "type": "privacy", "privacy": {"sensor": "microphone"}},
-          {"id": "camera", "type": "privacy", "privacy": {"sensor": "camera"}}
+          {"id": "camera", "type": "privacy", "privacy": {"sensor": "camera"}},
+          {"id": "mic-mute", "type": "microphone", "text": "", "microphone": {"tints": {"muted": "#BF616A"}, "hideWhenUnavailable": true}}
         ]
       },
       {"id": "privacy-divider", "type": "divider"},
