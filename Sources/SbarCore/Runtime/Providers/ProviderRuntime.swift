@@ -75,6 +75,7 @@ final class ProviderRuntime {
   @ObservationIgnored private let vpn: VPNProvider
   @ObservationIgnored private let bluetooth: BluetoothProvider
   @ObservationIgnored private let audioDevice: AudioDeviceProvider
+  @ObservationIgnored private let privacy: PrivacyProvider
   @ObservationIgnored private let media = MediaProvider()
   @ObservationIgnored private let aerospace: AerospaceProvider
   @ObservationIgnored private var aerospaceCaptures = Set<String>()
@@ -109,6 +110,7 @@ final class ProviderRuntime {
     vpn: VPNProvider = VPNProvider(),
     bluetooth: BluetoothProvider = BluetoothProvider(),
     audioDevice: AudioDeviceProvider = AudioDeviceProvider(),
+    privacy: PrivacyProvider = PrivacyProvider(),
     pluginRestartSleep: @escaping @MainActor (Duration) async throws -> Void = {
       try await Task.sleep(for: $0)
     }
@@ -124,6 +126,7 @@ final class ProviderRuntime {
     self.vpn = vpn
     self.bluetooth = bluetooth
     self.audioDevice = audioDevice
+    self.privacy = privacy
     self.pluginRestartSleep = pluginRestartSleep
   }
 
@@ -223,6 +226,10 @@ final class ProviderRuntime {
       audioDevice.start { [weak self] in
         self?.updateWidgetState(.audioDevice($0), for: .audioDevice)
       }
+    }
+
+    if added.contains(.privacy) {
+      privacy.start { [weak self] in self?.updateWidgetState(.privacy($0), for: .privacy) }
     }
 
     if added.contains(.vpn) {
@@ -982,6 +989,7 @@ final class ProviderRuntime {
     if types.contains(.vpn) { vpn.stop() }
     if types.contains(.bluetooth) { bluetooth.stop() }
     if types.contains(.audioDevice) { audioDevice.stop() }
+    if types.contains(.privacy) { privacy.stop() }
     if types.contains(.media) { media.stop() }
     if types.contains(.yabai) {
       yabai.stop()

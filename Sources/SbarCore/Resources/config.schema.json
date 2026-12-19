@@ -256,6 +256,7 @@
             "agentActivity",
             "bluetooth",
             "audioDevice",
+            "privacy",
             "cpu",
             "memory",
             "disk",
@@ -627,6 +628,9 @@
         },
         "audioDevice": {
           "$ref": "#/$defs/audioDevice"
+        },
+        "privacy": {
+          "$ref": "#/$defs/privacy"
         },
         "weather": {
           "$ref": "#/$defs/weather"
@@ -3178,6 +3182,54 @@
         }
       },
       "additionalProperties": false
+    },
+    "privacy": {
+      "type": ["object", "null"],
+      "properties": {
+        "sensor": {
+          "type": ["string", "null"],
+          "enum": ["microphone", "camera", null],
+          "default": "microphone",
+          "description": "Recording indicator to show."
+        },
+        "symbols": {"$ref": "#/$defs/privacySymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "active": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "idle": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "unavailable": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false,
+          "description": "Status tints. Active defaults to orange for the microphone and green for the camera."
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenIdle": {"type": ["boolean", "null"], "default": false}
+      },
+      "additionalProperties": false
+    },
+    "privacySymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "active": {"$ref": "#/$defs/widgetSymbol"},
+        "idle": {"$ref": "#/$defs/widgetSymbol"},
+        "unavailable": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "active": {"$ref": "#/$defs/symbol"},
+              "idle": {"$ref": "#/$defs/symbol"},
+              "unavailable": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
     },
     "regionStyle": {
       "type": [
