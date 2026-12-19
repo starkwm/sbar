@@ -28,9 +28,9 @@ struct CalendarState: Equatable, Sendable {
   var events: [CalendarEvent] = []
   var now = Date()
 
-  var text: String { textValues(settings: nil)["value"] ?? "Calendar unavailable" }
+  var text: String { content(settings: nil).values["value"] ?? "Calendar unavailable" }
 
-  func selectedEvent(settings: CalendarConfiguration?) -> CalendarEvent? {
+  private func selectedEvent(settings: CalendarConfiguration?) -> CalendarEvent? {
     guard access == .empty else { return nil }
 
     let horizon = now.addingTimeInterval(Double(settings?.resolvedLookaheadDays ?? 7) * 86400)
@@ -48,15 +48,11 @@ struct CalendarState: Equatable, Sendable {
       }
   }
 
-  func status(settings: CalendarConfiguration?) -> CalendarStatus {
-    guard access == .empty else { return access }
-    guard let event = selectedEvent(settings: settings) else { return .empty }
-
-    return event.start <= now ? .ongoing : .upcoming
-  }
-
-  func textValues(settings: CalendarConfiguration?) -> [String: String] {
-    let status = status(settings: settings)
+  private func content(settings: CalendarConfiguration?) -> (
+    status: CalendarStatus, values: [String: String]
+  ) {
+    let event = selectedEvent(settings: settings)
+    let status = event.map { $0.start <= now ? CalendarStatus.ongoing : .upcoming } ?? access
     var values = [
       "status": status.rawValue,
       "available": String(status == .upcoming || status == .ongoing || status == .empty),
@@ -69,7 +65,7 @@ struct CalendarState: Equatable, Sendable {
       "value": "",
     ]
 
-    guard let event = selectedEvent(settings: settings) else {
+    guard let event else {
       values["value"] =
         switch status {
         case .loading: "Loading calendar"
@@ -79,7 +75,7 @@ struct CalendarState: Equatable, Sendable {
         case .upcoming, .ongoing: "No events"
         }
 
-      return values
+      return (status, values)
     }
 
     let title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -97,13 +93,13 @@ struct CalendarState: Equatable, Sendable {
     values["minutesUntil"] = String(minutes)
     values["value"] = "\(prefix) \(name)"
 
-    return values
+    return (status, values)
   }
 
   func presentation(for item: Item) -> WidgetPresentation {
     let settings = item.calendar ?? CalendarConfiguration()
-    let status = status(settings: settings)
-    let text = textValues(settings: settings)["value"] ?? "Calendar unavailable"
+    let (status, values) = content(settings: settings)
+    let text = values["value"] ?? "Calendar unavailable"
 
     return WidgetPresentation(
       text: text,
@@ -111,7 +107,8 @@ struct CalendarState: Equatable, Sendable {
         ? nil : item.symbol ?? settings.symbols?.resolve(status) ?? status.defaultSymbol,
       tint: settings.tints?[status.rawValue],
       hidden: settings.hideWhenEmpty == true && status == .empty,
-      accessibilityLabel: "Calendar, \(text)"
+      accessibilityLabel: "Calendar, \(text)",
+      templateValues: values
     )
   }
 

@@ -9,8 +9,11 @@ import Testing
 struct CalendarStateTests {
   private let now = Date(timeIntervalSince1970: 1_700_000_000)
 
-  @Test("selectedEvent(settings:): ongoing timed events take priority, then all-day events")
+  @Test("presentation(for:): ongoing timed events take priority, then all-day events")
+  @MainActor
   func selection() {
+    let runtime = ProviderRuntime()
+    var item = Item(id: "calendar", type: .calendar, text: "{{status}} {{title}} {{minutesUntil}}")
     let allDay = CalendarEvent(
       title: "Holiday",
       calendar: "Home",
@@ -34,28 +37,32 @@ struct CalendarStateTests {
     )
     var state = CalendarState(access: .empty, events: [later, allDay, timed], now: now)
 
-    #expect(state.selectedEvent(settings: nil) == timed)
-    #expect(state.status(settings: nil) == .ongoing)
-    #expect(state.textValues(settings: nil)["value"] == "Now Standup")
-    #expect(state.textValues(settings: nil)["minutesUntil"] == "0")
+    runtime.updateWidgetState(.calendar(state), for: .calendar)
+    let ongoing = runtime.presentation(for: item)
+    #expect(ongoing?.text == "ongoing Standup 0")
+    #expect(ongoing?.symbol == "calendar.badge.clock")
+    #expect(ongoing?.accessibilityLabel == "Calendar, Now Standup")
 
     state.now = now.addingTimeInterval(900)
+    runtime.updateWidgetState(.calendar(state), for: .calendar)
+    #expect(state.presentation(for: item).text == "All day Holiday")
 
-    #expect(state.selectedEvent(settings: nil) == allDay)
-    #expect(state.textValues(settings: nil)["value"] == "All day Holiday")
-
-    let noAllDay = CalendarConfiguration(includeAllDay: false)
-
-    #expect(state.selectedEvent(settings: noAllDay) == later)
-    #expect(state.textValues(settings: noAllDay)["minutesUntil"] == "105")
+    item.calendar = CalendarConfiguration(includeAllDay: false)
+    #expect(runtime.presentation(for: item)?.text == "upcoming Review 105")
 
     state.now = now.addingTimeInterval(10_000)
-
-    #expect(state.status(settings: noAllDay) == .empty)
+    #expect(state.presentation(for: item).text == "No events")
   }
 
-  @Test("textValues(settings:): access failures and empty results have distinct states")
+  @Test("presentation(for:): access failures and empty results have distinct states")
+  @MainActor
   func states() {
+    let runtime = ProviderRuntime()
+    let item = Item(
+      id: "calendar",
+      type: .calendar,
+      text: "{{status}}|{{available}}|{{title}}|{{value}}"
+    )
     for (status, label) in [
       (CalendarStatus.loading, "Loading calendar"),
       (.empty, "No events"),
@@ -63,12 +70,10 @@ struct CalendarStateTests {
       (.unavailable, "Calendar unavailable"),
     ] {
       let state = CalendarState(access: status, now: now)
-      let values = state.textValues(settings: nil)
-
-      #expect(values["status"] == status.rawValue)
-      #expect(values["value"] == label)
-      #expect(values["title"] == "")
-      #expect(values["available"] == String(status == .empty))
+      runtime.updateWidgetState(.calendar(state), for: .calendar)
+      #expect(
+        runtime.presentation(for: item)?.text == "\(status.rawValue)|\(status == .empty)||\(label)"
+      )
     }
   }
 

@@ -99,8 +99,6 @@ extension WidgetState {
       return state.textValues(settings: item.reminders)
     case .pomodoro(let state):
       return state.textValues
-    case .calendar(let state):
-      return state.textValues(settings: item.calendar)
     case .mail(let state):
       return [
         "unreadCount": state.status == .available ? state.unreadCount.map(String.init) ?? "" : "",
@@ -131,7 +129,7 @@ extension WidgetState {
         "name": endpoint.name ?? "", "status": endpoint.status.rawValue,
         "available": String(endpoint.status == .available),
       ]
-    case .spaces, .aerospace, .yabai, .throughput:
+    case .spaces, .aerospace, .yabai, .throughput, .calendar:
       return [:]
     }
   }

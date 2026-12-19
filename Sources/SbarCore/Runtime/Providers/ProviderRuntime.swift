@@ -365,7 +365,7 @@ final class ProviderRuntime {
       }
 
       if item.text != nil {
-        values = state?.textValues(for: item) ?? [:]
+        values = presentation?.templateValues ?? state?.textValues(for: item) ?? [:]
         if case .agentActivity(let activity) = state {
           entries =
             activity.selected(item.agentActivity ?? AgentActivityConfiguration()).textEntries
