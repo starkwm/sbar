@@ -294,6 +294,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       privacy,
       inputSource,
       keepAwake,
+      thermal,
       frontApplication
   }
 
@@ -335,6 +336,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var privacy: PrivacyConfiguration?
   var inputSource: InputSourceConfiguration?
   var keepAwake: KeepAwakeConfiguration?
+  var thermal: ThermalConfiguration?
   var weather: WeatherConfiguration?
   var reminders: RemindersConfiguration?
   var calendar: CalendarConfiguration?
@@ -384,6 +386,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     privacy: PrivacyConfiguration? = nil,
     inputSource: InputSourceConfiguration? = nil,
     keepAwake: KeepAwakeConfiguration? = nil,
+    thermal: ThermalConfiguration? = nil,
     weather: WeatherConfiguration? = nil,
     reminders: RemindersConfiguration? = nil,
     calendar: CalendarConfiguration? = nil,
@@ -433,6 +436,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.privacy = privacy
     self.inputSource = inputSource
     self.keepAwake = keepAwake
+    self.thermal = thermal
     self.weather = weather
     self.reminders = reminders
     self.calendar = calendar
@@ -495,6 +499,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       forKey: .inputSource
     )
     keepAwake = try container.decodeIfPresent(KeepAwakeConfiguration.self, forKey: .keepAwake)
+    thermal = try container.decodeIfPresent(ThermalConfiguration.self, forKey: .thermal)
     weather = try container.decodeIfPresent(WeatherConfiguration.self, forKey: .weather)
     reminders = try container.decodeIfPresent(RemindersConfiguration.self, forKey: .reminders)
     calendar = try container.decodeIfPresent(CalendarConfiguration.self, forKey: .calendar)
@@ -564,6 +569,7 @@ extension Item {
     if type != .privacy, privacy != nil { return true }
     if type != .inputSource, inputSource != nil { return true }
     if type != .keepAwake, keepAwake != nil { return true }
+    if type != .thermal, thermal != nil { return true }
     if type != .volume, volume != nil { return true }
     if type != .frontApplication, frontApplication != nil { return true }
 
@@ -605,6 +611,7 @@ extension Item {
     try privacy?.validate(path: "\(path).privacy")
     try inputSource?.validate(path: "\(path).inputSource")
     try keepAwake?.validate(path: "\(path).keepAwake")
+    try thermal?.validate(path: "\(path).thermal")
     try battery?.validate(path: "\(path).battery")
     try volume?.validate(path: "\(path).volume")
   }
@@ -635,6 +642,7 @@ enum ItemType: String, CaseIterable, Codable, Sendable {
     privacy,
     inputSource,
     keepAwake,
+    thermal,
     cpu,
     memory, disk, throughput, media, command, group, popup, plugin, aerospace, yabai, spaces
 }

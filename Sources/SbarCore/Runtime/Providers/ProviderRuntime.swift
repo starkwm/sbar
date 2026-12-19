@@ -78,6 +78,7 @@ final class ProviderRuntime {
   @ObservationIgnored private let audioDevice: AudioDeviceProvider
   @ObservationIgnored private let privacy: PrivacyProvider
   @ObservationIgnored private let inputSource: InputSourceProvider
+  @ObservationIgnored private let thermal: ThermalProvider
   @ObservationIgnored private let media = MediaProvider()
   @ObservationIgnored private let aerospace: AerospaceProvider
   @ObservationIgnored private var aerospaceCaptures = Set<String>()
@@ -115,6 +116,7 @@ final class ProviderRuntime {
     audioDevice: AudioDeviceProvider = AudioDeviceProvider(),
     privacy: PrivacyProvider = PrivacyProvider(),
     inputSource: InputSourceProvider = InputSourceProvider(),
+    thermal: ThermalProvider = ThermalProvider(),
     pluginRestartSleep: @escaping @MainActor (Duration) async throws -> Void = {
       try await Task.sleep(for: $0)
     }
@@ -133,6 +135,7 @@ final class ProviderRuntime {
     self.audioDevice = audioDevice
     self.privacy = privacy
     self.inputSource = inputSource
+    self.thermal = thermal
     self.pluginRestartSleep = pluginRestartSleep
   }
 
@@ -249,6 +252,10 @@ final class ProviderRuntime {
       inputSource.start { [weak self] in
         self?.updateWidgetState(.inputSource($0), for: .inputSource)
       }
+    }
+
+    if added.contains(.thermal) {
+      thermal.start { [weak self] in self?.updateWidgetState(.thermal($0), for: .thermal) }
     }
 
     if added.contains(.vpn) {
@@ -1019,6 +1026,7 @@ final class ProviderRuntime {
     if types.contains(.audioDevice) { audioDevice.stop() }
     if types.contains(.privacy) { privacy.stop() }
     if types.contains(.inputSource) { inputSource.stop() }
+    if types.contains(.thermal) { thermal.stop() }
     if types.contains(.media) { media.stop() }
     if types.contains(.yabai) {
       yabai.stop()
