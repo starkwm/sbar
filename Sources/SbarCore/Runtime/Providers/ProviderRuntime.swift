@@ -76,6 +76,7 @@ final class ProviderRuntime {
   @ObservationIgnored private let bluetooth: BluetoothProvider
   @ObservationIgnored private let audioDevice: AudioDeviceProvider
   @ObservationIgnored private let privacy: PrivacyProvider
+  @ObservationIgnored private let inputSource: InputSourceProvider
   @ObservationIgnored private let media = MediaProvider()
   @ObservationIgnored private let aerospace: AerospaceProvider
   @ObservationIgnored private var aerospaceCaptures = Set<String>()
@@ -111,6 +112,7 @@ final class ProviderRuntime {
     bluetooth: BluetoothProvider = BluetoothProvider(),
     audioDevice: AudioDeviceProvider = AudioDeviceProvider(),
     privacy: PrivacyProvider = PrivacyProvider(),
+    inputSource: InputSourceProvider = InputSourceProvider(),
     pluginRestartSleep: @escaping @MainActor (Duration) async throws -> Void = {
       try await Task.sleep(for: $0)
     }
@@ -127,6 +129,7 @@ final class ProviderRuntime {
     self.bluetooth = bluetooth
     self.audioDevice = audioDevice
     self.privacy = privacy
+    self.inputSource = inputSource
     self.pluginRestartSleep = pluginRestartSleep
   }
 
@@ -230,6 +233,12 @@ final class ProviderRuntime {
 
     if added.contains(.privacy) {
       privacy.start { [weak self] in self?.updateWidgetState(.privacy($0), for: .privacy) }
+    }
+
+    if added.contains(.inputSource) {
+      inputSource.start { [weak self] in
+        self?.updateWidgetState(.inputSource($0), for: .inputSource)
+      }
     }
 
     if added.contains(.vpn) {
@@ -551,6 +560,10 @@ final class ProviderRuntime {
   @discardableResult
   func controlPomodoro(_ operation: PomodoroOperation) throws -> PomodoroState {
     try pomodoro.perform(operation)
+  }
+
+  func controlInputSource(_ operation: InputSourceOperation) throws {
+    try inputSource.perform(operation)
   }
 
   func publishAgents(now: Date = Date()) {
@@ -990,6 +1003,7 @@ final class ProviderRuntime {
     if types.contains(.bluetooth) { bluetooth.stop() }
     if types.contains(.audioDevice) { audioDevice.stop() }
     if types.contains(.privacy) { privacy.stop() }
+    if types.contains(.inputSource) { inputSource.stop() }
     if types.contains(.media) { media.stop() }
     if types.contains(.yabai) {
       yabai.stop()

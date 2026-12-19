@@ -27,6 +27,7 @@ final class ActionRunner {
 
   private(set) var errorMessage: String?
   @ObservationIgnored var pomodoroAction: ((PomodoroOperation) throws -> Void)?
+  @ObservationIgnored var inputSourceAction: ((InputSourceOperation) throws -> Void)?
 
   @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
 
@@ -39,6 +40,15 @@ final class ActionRunner {
           throw MessageError.message("No active pomodoro item.")
         }
         try pomodoroAction(operation)
+        errorMessage = nil
+      } catch { errorMessage = error.localizedDescription }
+
+    case .inputSource:
+      do {
+        try action.validate(path: "action")
+        guard let operation = InputSourceOperation(rawValue: action.value), let inputSourceAction
+        else { throw MessageError.message("Input source actions are unavailable.") }
+        try inputSourceAction(operation)
         errorMessage = nil
       } catch { errorMessage = error.localizedDescription }
 

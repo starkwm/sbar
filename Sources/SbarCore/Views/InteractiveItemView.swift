@@ -55,12 +55,10 @@ struct InteractiveItemView: View {
             )
           }
         }
-      } else if item.primaryAction != nil || hasPopup || item.type == .pomodoro {
+      } else if item.primaryAction != nil || hasPopup || hasNativeControls {
         Button {
-          if let action = item.primaryAction {
+          if let action = item.primaryAction ?? defaultAction {
             actions.run(action)
-          } else if item.type == .pomodoro && item.popup == nil {
-            actions.run(ItemAction(kind: .pomodoro, value: "toggle"))
           }
           if hasPopup { showingPopup.toggle() }
         } label: {
@@ -86,6 +84,12 @@ struct InteractiveItemView: View {
         )
         Button("Skip phase") { runPomodoro(.skip) }
         Button("Reset cycle") { runPomodoro(.reset) }
+      }
+      if item.type == .inputSource {
+        Button("Next input source") { actions.run(ItemAction(kind: .inputSource, value: "next")) }
+        Button("Previous input source") {
+          actions.run(ItemAction(kind: .inputSource, value: "previous"))
+        }
       }
       if let action = item.secondaryAction {
         Button("Run secondary action") { actions.run(action) }
@@ -123,7 +127,21 @@ struct InteractiveItemView: View {
   }
 
   private var interactive: Bool {
-    item.primaryAction != nil || item.secondaryAction != nil || hasPopup || item.type == .pomodoro
+    item.primaryAction != nil || item.secondaryAction != nil || hasPopup || hasNativeControls
+  }
+
+  /// Items whose provider has built-in click and context-menu controls.
+  private var hasNativeControls: Bool { item.type == .pomodoro || item.type == .inputSource }
+
+  /// The click action for native controls without a configured primary action or popup.
+  private var defaultAction: ItemAction? {
+    guard item.popup == nil else { return nil }
+
+    switch item.type {
+    case .pomodoro: return ItemAction(kind: .pomodoro, value: "toggle")
+    case .inputSource: return ItemAction(kind: .inputSource, value: "next")
+    default: return nil
+    }
   }
 
   private var hasPopup: Bool {
