@@ -126,17 +126,13 @@ struct PluginStateTests {
     runtime.configure(Configuration(bar: .init(), items: .init(right: [first, second])))
     defer { runtime.stop() }
 
-    for _ in 0..<100 where runtime.pluginStates["first"]?.status != .success {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.pluginStates["first"]?.status == .success }
 
     first.plugin?.maxLength = 3
     second.plugin?.arguments = ["-c", "printf '{\"text\":\"changed\"}\\n'"]
     runtime.configure(Configuration(bar: .init(), items: .init(right: [first, second])))
 
-    for _ in 0..<100 where runtime.pluginStates["second"]?.status != .success {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.pluginStates["second"]?.status == .success }
 
     #expect(try String(contentsOf: file, encoding: .utf8) == "x")
     #expect(runtime.presentation(for: first)?.text == "re…")

@@ -34,9 +34,7 @@ struct WeatherProviderTests {
     defer { provider.stop() }
     provider.configure([Self.location: 0.01]) { _, state in states.append(state) }
 
-    for _ in 0..<100 where states.count < 4 { try await Task.sleep(for: .milliseconds(10)) }
-
-    #expect(states.count >= 4)
+    try await waitUntil { states.count >= 4 }
 
     guard states.count >= 4 else { return }
 
@@ -70,13 +68,13 @@ struct WeatherProviderTests {
       temperatures.append(state.reading!.temperature)
     }
 
-    for _ in 0..<100 where reads == 0 { try await Task.sleep(for: .milliseconds(5)) }
+    try await waitUntil { reads > 0 }
 
     provider.configure([Self.location: 600]) { _, state in
       temperatures.append(state.reading!.temperature)
     }
 
-    for _ in 0..<100 where temperatures.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+    try await waitUntil { !temperatures.isEmpty }
 
     #expect(temperatures == [2])
   }
@@ -433,9 +431,7 @@ struct WeatherProviderTests {
     }
     configure()
 
-    for _ in 0..<100 where runtime.weatherStates.isEmpty {
-      try await Task.sleep(for: .milliseconds(5))
-    }
+    try await waitUntil { !runtime.weatherStates.isEmpty }
 
     #expect(reads == 1)
     #expect(provider.intervals[first.weather!.location] == 600)
@@ -454,9 +450,7 @@ struct WeatherProviderTests {
 
     #expect(runtime.presentation(for: first)?.text == " ")
 
-    for _ in 0..<100 where runtime.weatherStates[first.weather!.location]?.reading == nil {
-      try await Task.sleep(for: .milliseconds(5))
-    }
+    try await waitUntil { runtime.weatherStates[first.weather!.location]?.reading != nil }
 
     #expect(runtime.presentation(for: first)?.text == "Partly cloudy 20°C")
     #expect(runtime.presentation(for: second)?.text == "50°F")
@@ -502,9 +496,8 @@ struct WeatherProviderTests {
     runtime.onValueChange = { id, _ in events.append(id) }
     runtime.configure(Configuration(bar: .init(), items: .init(right: [manual, event, live])))
 
-    for _ in 0..<100 where reads < 3 { try await Task.sleep(for: .milliseconds(5)) }
+    try await waitUntil { reads >= 3 }
 
-    #expect(reads >= 3)
     #expect(runtime.presentation(for: manual)?.text == "1°C")
     #expect(runtime.presentation(for: event)?.text == "\(reads)°C")
     #expect(runtime.presentation(for: live)?.text == "\(reads)°C")
@@ -518,7 +511,7 @@ struct WeatherProviderTests {
     let snapshot = runtime.presentation(for: manual)?.text
     let captured = reads
 
-    for _ in 0..<100 where reads == captured { try await Task.sleep(for: .milliseconds(5)) }
+    try await waitUntil { reads > captured }
 
     #expect(runtime.presentation(for: manual)?.text == snapshot)
   }
