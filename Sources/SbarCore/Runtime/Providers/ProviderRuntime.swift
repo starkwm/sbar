@@ -383,7 +383,8 @@ final class ProviderRuntime {
         itemDates[item.id] ?? currentDate,
         format: item.format,
         dateStyle: item.dateStyle,
-        timeStyle: item.timeStyle
+        timeStyle: item.timeStyle,
+        timeZone: item.resolvedTimeZone
       )
     case .frontApplication:
       let name = itemSnapshots[item.id] ?? sharedValues[.frontApplication] ?? ""

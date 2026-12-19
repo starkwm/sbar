@@ -275,7 +275,7 @@ struct ItemSections: Codable, Equatable, Sendable {
 
 struct Item: Codable, Equatable, Identifiable, Sendable {
   private enum CodingKeys: String, CodingKey {
-    case enabled, format, dateStyle, timeStyle, id, text, priority, style, symbol,
+    case enabled, format, dateStyle, timeStyle, timeZone, id, text, priority, style, symbol,
       symbolPosition,
       type,
       primaryAction, secondaryAction,
@@ -303,6 +303,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var format: String?
   var dateStyle: DateTimeStyle?
   var timeStyle: DateTimeStyle?
+  var timeZone: String?
   var priority: Int = 0
   var style: ItemStyle?
 
@@ -350,6 +351,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     format: String? = nil,
     dateStyle: DateTimeStyle? = nil,
     timeStyle: DateTimeStyle? = nil,
+    timeZone: String? = nil,
     priority: Int = 0,
     style: ItemStyle? = nil,
     primaryAction: ItemAction? = nil,
@@ -393,6 +395,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.format = format
     self.dateStyle = dateStyle
     self.timeStyle = timeStyle
+    self.timeZone = timeZone
     self.priority = priority
     self.style = style
 
@@ -445,6 +448,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     format = try container.decodeIfPresent(String.self, forKey: .format)
     dateStyle = try container.decodeIfPresent(DateTimeStyle.self, forKey: .dateStyle)
     timeStyle = try container.decodeIfPresent(DateTimeStyle.self, forKey: .timeStyle)
+    timeZone = try container.decodeIfPresent(String.self, forKey: .timeZone)
     priority = try container.decodeIfPresent(Int.self, forKey: .priority) ?? 0
     style = try container.decodeIfPresent(ItemStyle.self, forKey: .style)
 
@@ -489,7 +493,19 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
 }
 
 extension Item {
+  /// The configured zone for datetime items, or the system's current zone.
+  var resolvedTimeZone: TimeZone {
+    timeZone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
+  }
+
   func validateProviderSettings(path: String) throws {
+    if let timeZone, TimeZone(identifier: timeZone) == nil {
+      throw ConfigurationError.invalidValue(
+        path: "\(path).timeZone",
+        reason: "Expected a time zone identifier such as Europe/London."
+      )
+    }
+
     try validateWorkspaceSettings(path: path)
     try validateMetricSettings(path: path)
     try validateConnectionSettings(path: path)
@@ -505,6 +521,7 @@ extension Item {
   private var hasMismatchedProviderSettings: Bool {
     // Avoid a long short-circuit expression capturing this large value in debug builds.
     if type != .plugin, plugin != nil { return true }
+    if type != .datetime, timeZone != nil { return true }
     if type != .command, command != nil { return true }
     if type != .battery, battery != nil { return true }
     if type != .yabai, yabai != nil { return true }

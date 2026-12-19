@@ -136,8 +136,9 @@ final class ControlRouter {
         let property = request.arguments[1]
         guard
           [
-            "label", "symbol", "enabled", "priority", "format", "dateStyle", "timeStyle", "style",
-            "popup",
+            "label", "symbol", "enabled", "priority", "format", "dateStyle", "timeStyle",
+            "timeZone",
+            "style", "popup",
           ].contains(property)
         else { throw MessageError.message("Property cannot be changed at runtime.") }
 

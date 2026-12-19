@@ -192,4 +192,18 @@ struct TextTemplateTests {
         == "running …"
     )
   }
+
+  @MainActor
+  @Test("ProviderRuntime.presentation(for:): clock templates format in the item's time zone")
+  func clockTimeZones() {
+    let runtime = ProviderRuntime()
+
+    for (zone, offset) in [("Asia/Kolkata", "+05:30"), ("UTC", "+00:00")] {
+      #expect(
+        runtime.presentation(
+          for: Item(id: "clock", type: .datetime, text: "{{value}}", format: "xxx", timeZone: zone)
+        )?.text == offset
+      )
+    }
+  }
 }
