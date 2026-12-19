@@ -80,7 +80,8 @@ struct BarItemView: View {
           providers.itemDates[configuration.id] ?? providers.currentDate,
           format: configuration.format,
           dateStyle: configuration.dateStyle,
-          timeStyle: configuration.timeStyle
+          timeStyle: configuration.timeStyle,
+          timeZone: configuration.resolvedTimeZone
         )
       ).monospacedDigit()
     case .divider:

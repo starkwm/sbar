@@ -264,7 +264,7 @@ The following settings still apply before `text` renders:
 
 | Provider | Settings | Effect |
 | --- | --- | --- |
-| `datetime` | `format`, `dateStyle`, `timeStyle` | Format the clock value inserted by `{{value}}`. |
+| `datetime` | `format`, `dateStyle`, `timeStyle`, `timeZone` | Format the clock value inserted by `{{value}}`. |
 | `throughput` | `throughput.unit` | Choose bits or bytes for rate values and units. |
 | `command`, `plugin` | `maxLength` in the provider block | Collapse whitespace and truncate the provider value before template rendering. Text added by the template is outside this limit. |
 | `command`, `plugin` | `onError` in the provider block | Show an error, retain the last successful result, or hide the item. |
@@ -276,7 +276,7 @@ Command and plugin result `text` is input data exposed through `{{value}}`, not 
 
 Workspace loops preserve each entry's colour and emphasis, including Spaces name icons. Throughput loops render direction icons through `{{symbol}}`. For other providers, `{{symbol}}` controls the single item icon. Existing colour and hide rules still apply. Native provider accessibility descriptions remain intact; static and clock labels use the rendered text.
 
-There is no custom number formatter, arbitrary command JSON field lookup, or literal `{{` escape yet. Date formatting still uses the clock's `format`, `dateStyle`, and `timeStyle` fields. Command and plugin `value` retains the existing truncation and error policy. Templates affect presentation only; CLI values and subscription events retain their existing output.
+There is no custom number formatter, arbitrary command JSON field lookup, or literal `{{` escape yet. Date formatting still uses the clock's `format`, `dateStyle`, `timeStyle`, and `timeZone` fields. Command and plugin `value` retains the existing truncation and error policy. Templates affect presentation only; CLI values and subscription events retain their existing output.
 
 Try the [Everyday bar](../examples/everyday/config.json), which uses templates for its labels:
 

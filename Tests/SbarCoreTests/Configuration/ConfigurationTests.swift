@@ -22,6 +22,39 @@ struct ConfigurationTests {
     }
   }
 
+  @Test("validate: accepts time zone identifiers only on datetime items")
+  func timeZones() throws {
+    func configuration(_ item: Item) -> Configuration {
+      Configuration(
+        schemaVersion: Configuration.currentSchemaVersion,
+        bar: .init(),
+        items: .init(right: [item])
+      )
+    }
+
+    let item = try JSONDecoder().decode(
+      Item.self,
+      from: Data(#"{"id":"nyc","type":"datetime","timeZone":"America/New_York"}"#.utf8)
+    )
+
+    #expect(item.resolvedTimeZone.identifier == "America/New_York")
+    #expect(Item(id: "local", type: .datetime).resolvedTimeZone == .autoupdatingCurrent)
+    try configuration(item).validate()
+
+    #expect(
+      throws: ConfigurationError.invalidValue(
+        path: "items.right[0].timeZone",
+        reason: "Expected a time zone identifier such as Europe/London."
+      )
+    ) { try configuration(Item(id: "x", type: .datetime, timeZone: "Mars/Olympus")).validate() }
+    #expect(
+      throws: ConfigurationError.invalidValue(
+        path: "items.right[0]",
+        reason: "Widget settings must match the item type."
+      )
+    ) { try configuration(Item(id: "x", type: .text, timeZone: "UTC")).validate() }
+  }
+
   @Test("init: decodes the example configuration")
   func initDecodesExampleConfiguration() throws {
     let data = Data(

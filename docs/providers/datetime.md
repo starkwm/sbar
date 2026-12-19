@@ -18,6 +18,16 @@ For localized formatting, `dateStyle` and `timeStyle` each accept `none`, `short
 
 Both style properties can also be changed with `sbar set`.
 
+## Time zones
+
+Items use the system time zone by default and follow changes to it. Set `timeZone` to an IANA identifier such as `America/New_York`, `Europe/London`, or `UTC` to show another zone, for example as a world clock:
+
+```json
+{ "id": "nyc", "type": "datetime", "format": "HH:mm", "timeZone": "America/New_York", "text": "NYC {{value}}" }
+```
+
+Validation rejects unknown identifiers and `timeZone` on other item types. Daylight saving follows the selected zone. Change it at runtime with `sbar set nyc timeZone '"Asia/Tokyo"'`; `null` restores the system zone.
+
 All `datetime` items share one clock.
 
 See [common item settings](../configuration.md#items), [refresh policies](../configuration.md#refresh-policies), [styling](../styling.md), and [symbols](../symbols.md) for shared options.
