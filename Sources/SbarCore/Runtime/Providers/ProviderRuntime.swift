@@ -412,7 +412,7 @@ final class ProviderRuntime {
           entries =
             activity.selected(item.agentActivity ?? AgentActivityConfiguration()).textEntries
         } else {
-          entries = state?.textEntries ?? []
+          entries = state?.textEntries(for: item) ?? []
         }
 
         if item.type == .vpn || item.type == .bluetooth { values["total"] = String(entries.count) }

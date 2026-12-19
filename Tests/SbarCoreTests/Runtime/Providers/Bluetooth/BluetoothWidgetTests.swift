@@ -144,6 +144,68 @@ struct BluetoothWidgetTests {
     #expect(throws: ConfigurationError.self) { try configuration.validate() }
   }
 
+  @Test("with(batteries:): matches registry levels by address and Low Energy levels by name")
+  func batteries() {
+    let state = BluetoothState(
+      status: .connected,
+      devices: [
+        .init(id: "38-09-FB-3C-90-00", name: "Magic Keyboard"),
+        .init(id: "d5-68-62-af-53-87", name: "MX Master 3S"), .init(id: "aa-bb", name: "Speaker"),
+      ]
+    ).with(
+      batteries: BluetoothBatteries(
+        byAddress: ["38:09:fb:3c:90:00": 64],
+        byName: ["MX Master 3S": 15, "Magic Keyboard": 99]
+      )
+    )
+
+    #expect(state.devices.map(\.battery) == [64, 15, nil])
+    #expect(state.lowest?.name == "MX Master 3S")
+    #expect(BluetoothState(status: .on).lowest == nil)
+  }
+
+  @MainActor
+  @Test("presentation(for:): low batteries use the lowBattery tint and expose template fields")
+  func lowBattery() throws {
+    let runtime = ProviderRuntime()
+    let state = BluetoothState(
+      status: .connected,
+      devices: [
+        .init(id: "1", name: "Keyboard", battery: 64), .init(id: "2", name: "Mouse", battery: 15),
+        .init(id: "3", name: "Speaker"),
+      ]
+    )
+    runtime.updateWidgetState(.bluetooth(state), for: .bluetooth)
+    let settings = BluetoothConfiguration(
+      tints: ["connected": "#8AADF4", "lowBattery": "#ED8796"],
+      lowBatteryThreshold: 15
+    )
+    let item = Item(
+      id: "bt",
+      type: .bluetooth,
+      text:
+        "{{#devices}}{{name}}{{#lowBattery=true}}!{{/lowBattery}}{{#battery}} {{battery}}%{{/battery}}{{#separator}}, {{/separator}}{{/devices}} · {{lowestBatteryName}} {{lowestBattery}}",
+      bluetooth: settings
+    )
+
+    _ = try TextTemplate(
+      try #require(item.text),
+      fields: TextTemplate.fields(for: .bluetooth),
+      allowedValues: TextTemplate.allowedValues(for: .bluetooth)
+    )
+
+    #expect(runtime.presentation(for: item)?.text == "Keyboard 64%, Mouse! 15%, Speaker · Mouse 15")
+    #expect(runtime.presentation(for: item)?.tint == "#ED8796")
+
+    var raised = item
+    raised.bluetooth?.lowBatteryThreshold = 10
+
+    #expect(runtime.presentation(for: raised)?.tint == "#8AADF4")
+    #expect(throws: ConfigurationError.self) {
+      try BluetoothConfiguration(lowBatteryThreshold: 0).validate(path: "bluetooth")
+    }
+  }
+
   @Test("ConfigurationSchema.data: schema exposes Bluetooth settings and every status key")
   func schema() throws {
     let schema = try #require(
@@ -155,7 +217,7 @@ struct BluetoothWidgetTests {
 
     #expect(
       Set(properties.keys) == [
-        "symbols", "tints", "showSymbol", "hideWhenDisconnected",
+        "symbols", "tints", "showSymbol", "hideWhenDisconnected", "lowBatteryThreshold",
       ]
     )
 
@@ -163,7 +225,7 @@ struct BluetoothWidgetTests {
       let map = try #require(properties[field] as? [String: Any])
       let states = try #require(map["properties"] as? [String: Any])
 
-      #expect(Set(states.keys) == Set(BluetoothStatus.allCases.map(\.rawValue)))
+      #expect(Set(states.keys) == Set(BluetoothStatus.allCases.map(\.rawValue) + ["lowBattery"]))
       #expect(map["additionalProperties"] as? Bool == false)
     }
   }

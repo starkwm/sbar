@@ -185,6 +185,7 @@ inserted literally, without evaluating template syntax contained in a name.
 | `index` | One-based position in the sorted list |
 | `first`, `last` | Position flags for the source list |
 | `value` | Default entry label, such as `Work connected` |
+| `battery`, `lowBattery` | Bluetooth device battery percentage, empty when unknown, and whether it is at or below `lowBatteryThreshold` |
 | `total` | Collection count, also available outside the loop |
 | `id` | The containing item ID |
 
@@ -218,7 +219,7 @@ Every item with text supports `id`, `value`, and `symbol`. `value` is the provid
 | `throughput` | `download`, `upload`, `download.value`, `download.unit`, `upload.value`, `upload.unit`, `available`, `transfers`, `direction`, `number`, `unit`, `symbol`, `index`, `total`, `first`, `last`, `separator` |
 | `network` | `status`, `connected` |
 | `vpn` | `status`, `names`, `connected`, `available`, plus [service fields](#vpn-services-and-bluetooth-devices) |
-| `bluetooth` | `status`, `names`, `count`, `connected`, plus [device fields](#vpn-services-and-bluetooth-devices) |
+| `bluetooth` | `status`, `names`, `count`, `connected`, `lowestBattery`, `lowestBatteryName`, plus [device fields](#vpn-services-and-bluetooth-devices) |
 | `audioDevice` | `name`, `status`, `available` |
 | `microphone` | `name`, `level`, `muted`, `status`, `available` |
 | `privacy` | `status`, `active`, `available`, `microphone`, `camera` |
