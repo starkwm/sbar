@@ -14,11 +14,12 @@ struct SbarCommandTests {
       SbarCommand.parseAsRoot(["--config", "/tmp/custom.json"]) as? StartCommand
     )
 
-    #expect(command.configurationURL.path == "/tmp/custom.json")
+    #expect(command.options.configurationURL.path == "/tmp/custom.json")
     #expect(try SbarCommand.parseAsRoot(["start"]) is StartCommand)
 
     for arguments in [
-      ["--config"], ["--config="], ["unknown"], ["query", "extra"], ["trigger"], ["set", "clock"],
+      ["--config"], ["--config="], ["--config", ""], ["unknown"], ["query", "extra"],
+      ["trigger"], ["set", "clock"],
     ] {
       #expect(throws: (any Error).self) { try SbarCommand.parseAsRoot(arguments) }
     }
@@ -31,11 +32,10 @@ struct SbarCommandTests {
     #expect(try SbarCommand.parseAsRoot(["validate"]) is ValidateCommand)
 
     let validation = try #require(
-      SbarCommand.parseAsRoot(["validate", "--config", "/tmp/check.json"]) as? ValidateCommand
+      SbarCommand.parseAsRoot(["validate", "--config", "~/bar/../check.json"]) as? ValidateCommand
     )
 
-    #expect(validation.config == "/tmp/check.json")
-    #expect(validation.configurationURL.path == "/tmp/check.json")
+    #expect(validation.options.configurationURL.path == NSHomeDirectory() + "/check.json")
 
     #expect(throws: (any Error).self) {
       try SbarCommand.parseAsRoot(["query", "--diagnostics", "--displays"])
