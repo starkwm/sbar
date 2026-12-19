@@ -11,7 +11,7 @@ final class ProviderRuntime {
       }
 
       for item in refreshItems
-      where item.type != .datetime
+      where item.type != .datetime && item.type != .countdown
         && (item.refresh?.mode == .event || itemSnapshots[item.id] == nil)
       { capture(item) }
     }
@@ -28,7 +28,7 @@ final class ProviderRuntime {
   private(set) var currentDate = Date() {
     didSet {
       for item in refreshItems
-      where item.refresh?.mode == .event && item.type == .datetime {
+      where item.refresh?.mode == .event && (item.type == .datetime || item.type == .countdown) {
         capture(item)
       }
     }
@@ -304,14 +304,14 @@ final class ProviderRuntime {
       }
     }
 
-    let samplingTypes: Set<ItemType> = [.cpu, .memory, .disk, .throughput, .datetime]
+    let samplingTypes: Set<ItemType> = [.cpu, .memory, .disk, .throughput, .datetime, .countdown]
     guard !added.union(removed).isDisjoint(with: samplingTypes) else { return }
 
     samplingTask?.cancel()
     samplingTask = nil
 
     let sampled = activeTypes.intersection([.cpu, .memory, .disk, .throughput])
-    let needsClock = activeTypes.contains(.datetime)
+    let needsClock = !activeTypes.isDisjoint(with: [.datetime, .countdown])
 
     if added.contains(.throughput) {
       updateWidgetState(.throughput(ThroughputState()), for: .throughput)
@@ -360,6 +360,10 @@ final class ProviderRuntime {
       let state = current ?? CommandState()
       presentation = state.presentation(for: item)
       values = ["status": String(describing: state.status), "error": state.error ?? ""]
+    } else if item.type == .countdown {
+      let state = item.countdownState(at: itemDates[item.id] ?? currentDate)
+      presentation = state?.presentation(for: item)
+      values = state?.textValues(for: item) ?? [:]
     } else {
       let state: WidgetState?
 
@@ -800,7 +804,7 @@ final class ProviderRuntime {
       lastRefresh[item.id] = Date()
     }
 
-    if item.type == .datetime {
+    if item.type == .datetime || item.type == .countdown {
       itemDates[item.id] = Date()
       lastRefresh[item.id] = Date()
     }

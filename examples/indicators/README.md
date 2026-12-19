@@ -1,6 +1,6 @@
 # Indicators bar
 
-Microphone and camera recording indicators, keep awake, a thermal and Low Power Mode warning, the keyboard input source, and world clocks beside the local clock. No external setup or permissions are needed.
+Microphone and camera recording indicators, keep awake, a thermal and Low Power Mode warning, the keyboard input source, a countdown to the new year, and world clocks beside the local clock. No external setup or permissions are needed.
 
 From the repository root, in fish:
 
@@ -28,6 +28,8 @@ The thermal item hides while the Mac runs normally. Turn on Low Power Mode in Sy
 
 The input source hides while only one source is enabled. Enable a second layout in System Settings > Keyboard > Text Input, then click the item to cycle and right-click for Previous. Switching from the menu bar Input menu updates the item.
 
+The countdown shows the days and hours to 1 January 2027 in the system time zone. To watch it pass, set `target` to a time a minute ahead, such as `2026-12-19T18:00`, add `"precision": "seconds"`, and save; the bar reloads and the text switches to `Happy new year` at the target.
+
 Compare each clock with `TZ=Europe/London date +%H:%M` and the matching zones. Change the system time zone in System Settings and confirm only the local clock moves.
 
-See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [thermal state](../../docs/providers/thermal.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.
+See [recording indicators](../../docs/providers/privacy.md), [keep awake](../../docs/providers/keep-awake.md), [thermal state](../../docs/providers/thermal.md), [countdown](../../docs/providers/countdown.md), [input source](../../docs/providers/input-source.md), and [date and time](../../docs/providers/datetime.md#time-zones) for their settings.

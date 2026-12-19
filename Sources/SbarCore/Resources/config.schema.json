@@ -260,6 +260,7 @@
             "inputSource",
             "keepAwake",
             "thermal",
+            "countdown",
             "cpu",
             "memory",
             "disk",
@@ -581,7 +582,7 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Time zone identifier for datetime items, such as Europe/London or UTC. Null uses the system time zone."
+          "description": "Time zone identifier for datetime and countdown items, such as Europe/London or UTC. Null uses the system time zone."
         },
         "volume": {
           "$ref": "#/$defs/volume"
@@ -644,6 +645,9 @@
         "thermal": {
           "$ref": "#/$defs/thermal"
         },
+        "countdown": {
+          "$ref": "#/$defs/countdown"
+        },
         "weather": {
           "$ref": "#/$defs/weather"
         },
@@ -674,6 +678,28 @@
               },
               "childStyle": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "countdown"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "countdown"
+            ],
+            "properties": {
+              "countdown": {
+                "type": "object"
               }
             }
           }
@@ -730,7 +756,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "datetime"
+                "enum": ["datetime", "countdown"]
               }
             },
             "required": [
@@ -3423,6 +3449,59 @@
               "serious": {"$ref": "#/$defs/symbol"},
               "critical": {"$ref": "#/$defs/symbol"},
               "lowPower": {"$ref": "#/$defs/symbol"}
+            }
+          }
+        }
+      ]
+    },
+    "countdown": {
+      "type": ["object", "null"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})?)?$",
+          "description": "ISO 8601 date or date and time to count down to, such as 2027-01-01 or 2027-01-01T09:00. A date alone means midnight. Without an offset, the item's timeZone applies."
+        },
+        "precision": {
+          "enum": ["days", "hours", "minutes", "seconds", null],
+          "default": "minutes",
+          "description": "Smallest unit shown. The remaining time rounds up to it."
+        },
+        "symbols": {"$ref": "#/$defs/countdownSymbols"},
+        "tints": {
+          "type": ["object", "null"],
+          "properties": {
+            "upcoming": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"},
+            "passed": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"}
+          },
+          "additionalProperties": false
+        },
+        "showSymbol": {"type": ["boolean", "null"], "default": true},
+        "hideWhenPassed": {
+          "type": ["boolean", "null"],
+          "default": false,
+          "description": "Hide the item once the target has passed."
+        }
+      },
+      "required": ["target"],
+      "additionalProperties": false
+    },
+    "countdownSymbols": {
+      "type": ["object", "null"],
+      "properties": {
+        "font": {"type": ["string", "null"], "pattern": "\\S"},
+        "size": {"type": ["number", "null"], "minimum": 8, "maximum": 72},
+        "upcoming": {"$ref": "#/$defs/widgetSymbol"},
+        "passed": {"$ref": "#/$defs/widgetSymbol"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"not": {"required": ["font"], "properties": {"font": {"type": "string"}}}},
+          "then": {
+            "properties": {
+              "upcoming": {"$ref": "#/$defs/symbol"},
+              "passed": {"$ref": "#/$defs/symbol"}
             }
           }
         }

@@ -31,6 +31,8 @@
       {"id": "thermal", "type": "thermal"},
       {"id": "input", "type": "inputSource", "inputSource": {"hideWhenSingle": true}},
       {"id": "input-divider", "type": "divider"},
+      {"id": "new-year", "type": "countdown", "text": "{{#passed=true}}Happy new year{{/passed}}{{^passed}}2027 in {{value}}{{/passed}}", "countdown": {"target": "2027-01-01"}},
+      {"id": "countdown-divider", "type": "divider"},
       {"id": "london", "type": "datetime", "format": "HH:mm", "timeZone": "Europe/London", "text": "LDN {{value}}"},
       {"id": "new-york", "type": "datetime", "format": "HH:mm", "timeZone": "America/New_York", "text": "NYC {{value}}"},
       {"id": "tokyo", "type": "datetime", "format": "HH:mm", "timeZone": "Asia/Tokyo", "text": "TYO {{value}}"},

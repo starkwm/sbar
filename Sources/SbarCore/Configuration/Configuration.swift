@@ -295,6 +295,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       inputSource,
       keepAwake,
       thermal,
+      countdown,
       frontApplication
   }
 
@@ -337,6 +338,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var inputSource: InputSourceConfiguration?
   var keepAwake: KeepAwakeConfiguration?
   var thermal: ThermalConfiguration?
+  var countdown: CountdownConfiguration?
   var weather: WeatherConfiguration?
   var reminders: RemindersConfiguration?
   var calendar: CalendarConfiguration?
@@ -387,6 +389,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     inputSource: InputSourceConfiguration? = nil,
     keepAwake: KeepAwakeConfiguration? = nil,
     thermal: ThermalConfiguration? = nil,
+    countdown: CountdownConfiguration? = nil,
     weather: WeatherConfiguration? = nil,
     reminders: RemindersConfiguration? = nil,
     calendar: CalendarConfiguration? = nil,
@@ -437,6 +440,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.inputSource = inputSource
     self.keepAwake = keepAwake
     self.thermal = thermal
+    self.countdown = countdown
     self.weather = weather
     self.reminders = reminders
     self.calendar = calendar
@@ -500,6 +504,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     )
     keepAwake = try container.decodeIfPresent(KeepAwakeConfiguration.self, forKey: .keepAwake)
     thermal = try container.decodeIfPresent(ThermalConfiguration.self, forKey: .thermal)
+    countdown = try container.decodeIfPresent(CountdownConfiguration.self, forKey: .countdown)
     weather = try container.decodeIfPresent(WeatherConfiguration.self, forKey: .weather)
     reminders = try container.decodeIfPresent(RemindersConfiguration.self, forKey: .reminders)
     calendar = try container.decodeIfPresent(CalendarConfiguration.self, forKey: .calendar)
@@ -517,7 +522,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
 }
 
 extension Item {
-  /// The configured zone for datetime items, or the system's current zone.
+  /// The configured zone for datetime and countdown items, or the system's current zone.
   var resolvedTimeZone: TimeZone {
     timeZone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
   }
@@ -545,7 +550,7 @@ extension Item {
   private var hasMismatchedProviderSettings: Bool {
     // Avoid a long short-circuit expression capturing this large value in debug builds.
     if type != .plugin, plugin != nil { return true }
-    if type != .datetime, timeZone != nil { return true }
+    if type != .datetime, type != .countdown, timeZone != nil { return true }
     if type != .command, command != nil { return true }
     if type != .battery, battery != nil { return true }
     if type != .yabai, yabai != nil { return true }
@@ -570,6 +575,7 @@ extension Item {
     if type != .inputSource, inputSource != nil { return true }
     if type != .keepAwake, keepAwake != nil { return true }
     if type != .thermal, thermal != nil { return true }
+    if type != .countdown, countdown != nil { return true }
     if type != .volume, volume != nil { return true }
     if type != .frontApplication, frontApplication != nil { return true }
 
@@ -612,6 +618,15 @@ extension Item {
     try inputSource?.validate(path: "\(path).inputSource")
     try keepAwake?.validate(path: "\(path).keepAwake")
     try thermal?.validate(path: "\(path).thermal")
+
+    if type == .countdown && countdown == nil {
+      throw ConfigurationError.invalidValue(
+        path: "\(path).countdown",
+        reason: "A countdown target is required."
+      )
+    }
+
+    try countdown?.validate(path: "\(path).countdown")
     try battery?.validate(path: "\(path).battery")
     try volume?.validate(path: "\(path).volume")
   }
@@ -643,6 +658,7 @@ enum ItemType: String, CaseIterable, Codable, Sendable {
     inputSource,
     keepAwake,
     thermal,
+    countdown,
     cpu,
     memory, disk, throughput, media, command, group, popup, plugin, aerospace, yabai, spaces
 }
