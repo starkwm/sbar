@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import Synchronization
 import Testing
 
 @testable import SbarCore
@@ -239,6 +241,75 @@ struct AgentActivityTests {
     runtime.updateWidgetState(.agentActivity(runtime.agents.snapshot()), for: .agentActivity)
 
     #expect(runtime.presentation(for: item)?.text == "1:a, 2:c")
+  }
+
+  @Test("publishAgents: unchanged ticks stay quiet until an individual item's retention expires")
+  func retentionUpdates() throws {
+    let runtime = ProviderRuntime()
+    defer { runtime.stop() }
+    let short = Item(
+      id: "short",
+      type: .agentActivity,
+      text: "{{total}}",
+      agentActivity: .init(finishedRetention: 2)
+    )
+    let long = Item(id: "long", type: .agentActivity, text: "{{total}}")
+    runtime.configure(Configuration(bar: .init(), items: .init(left: [short, long])))
+    let now = Date(timeIntervalSince1970: 100)
+    try runtime.agents.report(
+      AgentActivityReport(source: "custom", session: "a", run: "1", sequence: 0, state: .finished),
+      now: now
+    )
+    runtime.publishAgents(now: now)
+    let changed = Mutex(false)
+    withObservationTracking {
+      _ = runtime.presentation(for: short)
+    } onChange: {
+      changed.withLock { $0 = true }
+    }
+
+    runtime.publishAgents(now: now.addingTimeInterval(1))
+    #expect(!changed.withLock { $0 })
+    runtime.publishAgents(now: now.addingTimeInterval(2))
+    #expect(changed.withLock { $0 })
+    #expect(runtime.presentation(for: short)?.text == "0")
+    #expect(runtime.presentation(for: long)?.text == "1")
+  }
+
+  @Test("publishAgents: elapsed time advances in live templates while manual snapshots stay frozen")
+  func elapsedUpdates() throws {
+    let runtime = ProviderRuntime()
+    defer { runtime.stop() }
+    let live = Item(
+      id: "live",
+      type: .agentActivity,
+      text: "{{#sessions}}{{status}} {{ elapsed }}s{{/sessions}}"
+    )
+    var manual = live
+    manual.id = "manual"
+    manual.refresh = .init(mode: .manual)
+    runtime.configure(Configuration(bar: .init(), items: .init(left: [live, manual])))
+    let now = Date(timeIntervalSince1970: 100)
+    try runtime.agents.report(
+      AgentActivityReport(
+        source: "custom",
+        session: "a",
+        run: "1",
+        sequence: 0,
+        state: .working,
+        heartbeatSeconds: 2
+      ),
+      now: now
+    )
+    runtime.publishAgents(now: now)
+    runtime.trigger(manual.id)
+    runtime.publishAgents(now: now.addingTimeInterval(1))
+    #expect(runtime.presentation(for: live)?.text == "working 1s")
+    #expect(runtime.presentation(for: manual)?.text == "working 0s")
+    runtime.publishAgents(now: now.addingTimeInterval(3))
+    #expect(runtime.presentation(for: live)?.text == "unknown 3s")
+    runtime.trigger(manual.id)
+    #expect(runtime.presentation(for: manual)?.text == "unknown 3s")
   }
 
   @Test("configure: reload preserves sessions and removal or shutdown clears shared state")

@@ -68,7 +68,8 @@ final class ProviderRuntime {
   @ObservationIgnored private let calendar: CalendarProvider
   @ObservationIgnored private let pomodoro: PomodoroProvider
 
-  @ObservationIgnored private var agentSettings: [AgentActivityConfiguration] = []
+  @ObservationIgnored private var agentSettings:
+    [(settings: AgentActivityConfiguration, usesElapsed: Bool)] = []
   @ObservationIgnored let agents = AgentActivityStore()
   @ObservationIgnored private var agentTask: Task<Void, Never>?
   @ObservationIgnored private let vpn: VPNProvider
@@ -149,9 +150,7 @@ final class ProviderRuntime {
     )
     diskItems = disks
     diskStates = diskStates.filter { disks.values.contains($0.key) }
-    let agentItems = items.filter { $0.type == .agentActivity }
-    agentSettings = agentItems.map { $0.agentActivity ?? AgentActivityConfiguration() }
-    configureAgents(!agentItems.isEmpty)
+    configureAgents(items.filter { $0.type == .agentActivity })
     configureWeather(items.filter { $0.type == .weather })
     configureRefresh(items)
     if items.contains(where: { $0.type == .pomodoro }),
@@ -549,15 +548,31 @@ final class ProviderRuntime {
     try pomodoro.perform(operation)
   }
 
-  func publishAgents() { updateWidgetState(.agentActivity(agentSnapshot()), for: .agentActivity) }
-
-  // Only entries some item selects reach the shared value, so it matches what the bar shows.
-  private func agentSnapshot() -> AgentActivityState {
-    agents.snapshot().selected(anyOf: agentSettings)
+  func publishAgents(now: Date = Date()) {
+    let next = agents.snapshot(now: now).selected(anyOf: agentSettings.map(\.settings))
+    if case .agentActivity(let current) = widgetStates[.agentActivity],
+      current.entries == next.entries,
+      agentSettings.allSatisfy({ settings, usesElapsed in
+        let entries = next.selected(settings).entries
+        guard entries == current.selected(settings).entries else { return false }
+        return !usesElapsed || entries.allSatisfy { current.elapsed($0) == next.elapsed($0) }
+      })
+    {
+      return
+    }
+    updateWidgetState(.agentActivity(next), for: .agentActivity)
   }
 
-  private func configureAgents(_ active: Bool) {
-    if !active {
+  private func configureAgents(_ items: [Item]) {
+    agentSettings = items.map { item in
+      let template = item.text.flatMap {
+        try? TextTemplate($0, fields: TextTemplate.fields(for: .agentActivity))
+      }
+      return (
+        item.agentActivity ?? AgentActivityConfiguration(), template?.references("elapsed") == true
+      )
+    }
+    if items.isEmpty {
       agentTask?.cancel()
       agentTask = nil
       agents.clear()
@@ -571,15 +586,7 @@ final class ProviderRuntime {
       while !Task.isCancelled {
         do { try await Task.sleep(for: .seconds(1)) } catch { return }
         guard !Task.isCancelled, let self else { return }
-        // Publish only when expiry or an item's retention changes what is shown, not for every new `now`.
-        let next = self.agentSnapshot()
-        if case .agentActivity(let current) = self.widgetStates[.agentActivity],
-          current.entries == next.entries,
-          self.agentSettings.allSatisfy({ current.selected($0) == next.selected($0) })
-        {
-          continue
-        }
-        self.updateWidgetState(.agentActivity(next), for: .agentActivity)
+        self.publishAgents()
       }
     }
   }
@@ -587,7 +594,7 @@ final class ProviderRuntime {
   func stop() {
     spaces.stop()
     spacesState = nil
-    configureAgents(false)
+    configureAgents([])
     refreshTask?.cancel()
     refreshTask = nil
     refreshItems = []

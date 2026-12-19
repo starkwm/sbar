@@ -131,12 +131,14 @@ struct TextTemplate {
     return values
   }
 
-  var containsSymbol: Bool {
+  var containsSymbol: Bool { references("symbol") }
+
+  func references(_ field: String) -> Bool {
     func contains(_ parts: [Part]) -> Bool {
       parts.contains { part in
         switch part {
-        case .value(let name): return name == "symbol"
-        case .section(_, _, _, let children): return contains(children)
+        case .value(let name): return name == field
+        case .section(let name, _, _, let children): return name == field || contains(children)
         case .literal: return false
         }
       }
