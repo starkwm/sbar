@@ -133,6 +133,8 @@ extension WidgetState {
       return state.textValues(for: item)
     case .inputSource(let state):
       return state.textValues
+    case .keepAwake(let state):
+      return state.textValues
     case .spaces, .aerospace, .yabai, .throughput, .calendar:
       return [:]
     }

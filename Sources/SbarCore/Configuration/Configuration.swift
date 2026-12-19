@@ -59,6 +59,7 @@ struct Configuration: Codable, Equatable, Sendable {
 
     try theme?.validate()
     _ = try PomodoroConfiguration.resolve(items.active)
+    _ = try KeepAwakeConfiguration.resolve(items.active)
 
     var identifiers = Set<String>()
 
@@ -292,6 +293,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       audioDevice,
       privacy,
       inputSource,
+      keepAwake,
       frontApplication
   }
 
@@ -332,6 +334,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
   var audioDevice: AudioDeviceConfiguration?
   var privacy: PrivacyConfiguration?
   var inputSource: InputSourceConfiguration?
+  var keepAwake: KeepAwakeConfiguration?
   var weather: WeatherConfiguration?
   var reminders: RemindersConfiguration?
   var calendar: CalendarConfiguration?
@@ -380,6 +383,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     audioDevice: AudioDeviceConfiguration? = nil,
     privacy: PrivacyConfiguration? = nil,
     inputSource: InputSourceConfiguration? = nil,
+    keepAwake: KeepAwakeConfiguration? = nil,
     weather: WeatherConfiguration? = nil,
     reminders: RemindersConfiguration? = nil,
     calendar: CalendarConfiguration? = nil,
@@ -428,6 +432,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     self.audioDevice = audioDevice
     self.privacy = privacy
     self.inputSource = inputSource
+    self.keepAwake = keepAwake
     self.weather = weather
     self.reminders = reminders
     self.calendar = calendar
@@ -489,6 +494,7 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
       InputSourceConfiguration.self,
       forKey: .inputSource
     )
+    keepAwake = try container.decodeIfPresent(KeepAwakeConfiguration.self, forKey: .keepAwake)
     weather = try container.decodeIfPresent(WeatherConfiguration.self, forKey: .weather)
     reminders = try container.decodeIfPresent(RemindersConfiguration.self, forKey: .reminders)
     calendar = try container.decodeIfPresent(CalendarConfiguration.self, forKey: .calendar)
@@ -557,6 +563,7 @@ extension Item {
     if type != .audioDevice, audioDevice != nil { return true }
     if type != .privacy, privacy != nil { return true }
     if type != .inputSource, inputSource != nil { return true }
+    if type != .keepAwake, keepAwake != nil { return true }
     if type != .volume, volume != nil { return true }
     if type != .frontApplication, frontApplication != nil { return true }
 
@@ -597,6 +604,7 @@ extension Item {
     try audioDevice?.validate(path: "\(path).audioDevice")
     try privacy?.validate(path: "\(path).privacy")
     try inputSource?.validate(path: "\(path).inputSource")
+    try keepAwake?.validate(path: "\(path).keepAwake")
     try battery?.validate(path: "\(path).battery")
     try volume?.validate(path: "\(path).volume")
   }
@@ -626,6 +634,7 @@ enum ItemType: String, CaseIterable, Codable, Sendable {
     audioDevice,
     privacy,
     inputSource,
+    keepAwake,
     cpu,
     memory, disk, throughput, media, command, group, popup, plugin, aerospace, yabai, spaces
 }

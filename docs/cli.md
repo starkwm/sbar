@@ -108,6 +108,14 @@ Commands require an active pomodoro item. Start only affects ready phases; Pause
 
 `query --diagnostics` also includes `pomodoroSoundError`, which is null unless a completion sound failed.
 
+## Keep awake
+
+```fish
+sbar keep-awake <status|start|stop|toggle> [--duration <duration>] [--socket <path>]
+```
+
+Inspect or control keep awake. `start` without `--duration` lasts until stopped; `toggle` uses the configured `duration`. Durations are hours and minutes such as `15m`, `1h`, or `1h30m`, up to `24h`, and apply only to `start` and `toggle`. Every command returns `status`, `active`, `display`, `remainingSeconds`, and `expiresAt`, and requires an active keepAwake item. See [keep awake](providers/keep-awake.md).
+
 ## Reminders list discovery
 
 `sbar reminders lists` requests full Reminders permission if necessary and prints list IDs, titles and account metadata as JSON. It runs without a bar or control socket and does not read task contents. See [Reminders](providers/reminders.md#lists-and-permission) for selection and permission details.

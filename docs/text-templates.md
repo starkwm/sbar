@@ -222,6 +222,7 @@ Every item with text supports `id`, `value`, and `symbol`. `value` is the provid
 | `audioDevice` | `name`, `status`, `available` |
 | `privacy` | `status`, `active`, `available`, `microphone`, `camera` |
 | `inputSource` | `name`, `id`, `language`, `count`, `status`, `available` |
+| `keepAwake` | `status`, `active`, `remaining`, `remainingSeconds`, `indefinite`, `display` |
 | `frontApplication` | `name` |
 | `command`, `plugin` | `status`, `error` |
 | `spaces`, `aerospace`, `yabai` | See [workspace fields](#workspace-fields-and-lists) |

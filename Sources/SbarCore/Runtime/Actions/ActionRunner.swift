@@ -28,6 +28,7 @@ final class ActionRunner {
   private(set) var errorMessage: String?
   @ObservationIgnored var pomodoroAction: ((PomodoroOperation) throws -> Void)?
   @ObservationIgnored var inputSourceAction: ((InputSourceOperation) throws -> Void)?
+  @ObservationIgnored var keepAwakeAction: ((KeepAwakeRequest) throws -> Void)?
 
   @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
 
@@ -49,6 +50,16 @@ final class ActionRunner {
         guard let operation = InputSourceOperation(rawValue: action.value), let inputSourceAction
         else { throw MessageError.message("Input source actions are unavailable.") }
         try inputSourceAction(operation)
+        errorMessage = nil
+      } catch { errorMessage = error.localizedDescription }
+
+    case .keepAwake:
+      do {
+        try action.validate(path: "action")
+        guard let request = KeepAwakeRequest(action: action.value), let keepAwakeAction else {
+          throw MessageError.message("No active keepAwake item.")
+        }
+        try keepAwakeAction(request)
         errorMessage = nil
       } catch { errorMessage = error.localizedDescription }
 

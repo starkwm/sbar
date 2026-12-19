@@ -91,6 +91,10 @@ final class BarCoordinator: NSObject {
       guard let providers else { throw MessageError.message("No active pomodoro item.") }
       try providers.controlPomodoro(operation)
     }
+    actions.keepAwakeAction = { [weak providers] request in
+      guard let providers else { throw MessageError.message("No active keepAwake item.") }
+      _ = try providers.controlKeepAwake(request)
+    }
     actions.inputSourceAction = { [weak providers] operation in
       try providers?.controlInputSource(operation)
     }
