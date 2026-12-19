@@ -214,16 +214,13 @@ struct YabaiProviderTests {
       provider.stop()
     }
 
-    for _ in 0..<100 where suspended == nil { try await Task.sleep(for: .milliseconds(10)) }
-
-    #expect(suspended != nil)
+    try await waitUntil { suspended != nil }
 
     provider.requestRefresh()
 
-    for _ in 0..<100 where updates == 0 { try await Task.sleep(for: .milliseconds(10)) }
+    try await waitUntil { updates == 1 }
 
     #expect(reads == 2)
-    #expect(updates == 1)
 
     suspended?.resume(returning: valid)
     suspended = nil
@@ -234,9 +231,7 @@ struct YabaiProviderTests {
     provider.stop()
     provider.start { _ in updates += 1 }
 
-    for _ in 0..<100 where updates == 1 { try await Task.sleep(for: .milliseconds(10)) }
-
-    #expect(updates == 2)
+    try await waitUntil { updates == 2 }
   }
 
   @Test("ProviderRuntime.trigger: manual and event triggers query fresh state before capture")

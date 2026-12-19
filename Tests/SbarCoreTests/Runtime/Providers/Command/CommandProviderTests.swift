@@ -137,12 +137,11 @@ struct CommandProviderTests {
     runtime.configure(Configuration(bar: .init(), items: .init(right: items)))
     defer { runtime.stop() }
 
-    for _ in 0..<200
-    where items.contains(where: {
-      runtime.commandStates[$0.id]?.status == nil
-        || runtime.commandStates[$0.id]?.status == .running
-    }) {
-      try await Task.sleep(for: .milliseconds(10))
+    try await waitUntil {
+      items.allSatisfy { item in
+        guard let state = runtime.commandStates[item.id] else { return false }
+        return state.status != .running
+      }
     }
 
     #expect(runtime.itemValues["stdout"] == "ok")
@@ -166,18 +165,14 @@ struct CommandProviderTests {
     runtime.configure(Configuration(bar: .init(), items: .init(right: [item])))
     defer { runtime.stop() }
 
-    for _ in 0..<100 where runtime.commandStates[item.id]?.status != .failure {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.commandStates[item.id]?.status == .failure }
 
     #expect(runtime.itemValues[item.id] == "Command timed out.")
 
     item.command?.script = "printf recovered"
     runtime.configure(Configuration(bar: .init(), items: .init(right: [item])))
 
-    for _ in 0..<100 where runtime.commandStates[item.id]?.status != .success {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.commandStates[item.id]?.status == .success }
 
     #expect(runtime.itemValues[item.id] == "recovered")
 
@@ -208,9 +203,7 @@ struct CommandProviderTests {
     runtime.configure(Configuration(bar: .init(), items: .init(right: [item])))
     defer { runtime.stop() }
 
-    for _ in 0..<100 where runtime.commandStates[item.id]?.status != .success {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.commandStates[item.id]?.status == .success }
 
     item.command?.maxLength = 3
     runtime.configure(Configuration(bar: .init(), items: .init(right: [item])))
@@ -219,11 +212,8 @@ struct CommandProviderTests {
     #expect(runtime.presentation(for: item)?.text == "re…")
 
     for _ in 0..<5 { runtime.trigger(item.id) }
-    for _ in 0..<100 where runtime.commandStates[item.id]?.status != .failure {
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    try await waitUntil { runtime.commandStates[item.id]?.status == .failure }
 
-    #expect(runtime.commandStates[item.id]?.status == .failure)
     #expect(try String(contentsOf: file, encoding: .utf8) == "runrun")
     #expect(runtime.presentation(for: item)?.text == "re…")
 
